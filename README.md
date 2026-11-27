@@ -28,7 +28,7 @@ graph TB
 
     subgraph BackendAPI["Backend Core (FastAPI REST Service)"]
         AuthJWT["JWT Auth & RBAC"]
-        NetLoader["OSM Network Loader (Jaipur & Delhi)"]
+        NetLoader["OSM Network Loader (Jaipur, Delhi & Bengaluru)"]
         SimService["Simulation Engine (BPR + Webster + Queue)"]
         MonteCarlo["Monte Carlo 95% CI Engine"]
         Comparator["Scenario Difference Analyzer"]
@@ -44,8 +44,8 @@ graph TB
 
     subgraph Storage["Persistent Layer"]
         DB[("SQLite WAL Database (urbynex.db)")]
-        OSMData[("GraphML + GeoJSON Networks (10,145 edges)")]
-        Docs[("Planning Docs (Delhi MPD-2041, Jaipur CMP)")]
+        OSMData[("GraphML + GeoJSON Networks (21,517 edges)")]
+        Docs[("Planning Docs (Delhi MPD-2041, Jaipur CMP, Bengaluru CMP-2035)")]
     end
 
     Frontend -->|REST / JWT| BackendAPI
@@ -67,7 +67,9 @@ graph TB
 ### 1. Real OpenStreetMap Road Networks (Digital Twin)
 - **Jaipur MI Road Corridor:** 2,538 nodes, 5,196 edges ingested via OSMnx with single strongly-connected component validation.
 - **Delhi Connaught Place Corridor:** 2,887 nodes, 4,949 edges with radial avenues and outer circle topology.
-- Interactive MapLibre GL visualization with dynamic edge congestion coloring, hover tooltips, and auto-bounds fitting.
+- **Bengaluru Silk Board - Outer Ring Road:** 5,418 nodes, 11,372 edges covering critical tech corridors and high-density interchanges.
+- **Total Network Topology:** 21,517 road links modeled with realistic link capacities, free-flow speeds, and lane hierarchies.
+- **Command Center 3D Visualization:** Full-bleed MapLibre GL 3D digital twin with extruded buildings, Esri HD satellite imagery, dynamic congestion heatmaps, and glowing highway corridor hierarchies.
 
 ### 2. High-Fidelity Simulation Engine
 - **Bureau of Public Roads (BPR) Link-Performance:** Dynamic travel time calculation based on volume-to-capacity ($V/C$) ratios:
@@ -84,6 +86,7 @@ graph TB
 - Zero-fabrication policy: answers are strictly grounded in indexed municipal planning documentation:
   - *Jaipur Comprehensive Mobility Plan (CMP) 2025*
   - *Delhi Master Plan 2041 (MPD-2041)*
+  - *Bengaluru Comprehensive Mobility Plan (CMP) 2035*
 - Hybrid retrieval combining **BM25 keyword search** and **cosine vector embeddings**.
 - Approved Tool Registry executing read-only simulation queries (`get_cities`, `get_simulation_metrics`, `compare_scenarios`) with an immutable audit log.
 
