@@ -25,7 +25,7 @@ interface SimRun {
 function Sparkline({ values }: { values: number[] }) {
   if (!values.length) return null;
   const max = Math.max(...values, 1);
-  const w = 140;
+  const w = 185;
   const h = 36;
   const step = w / (values.length - 1);
 
