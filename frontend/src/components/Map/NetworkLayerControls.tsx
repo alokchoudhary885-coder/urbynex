@@ -1,5 +1,15 @@
 "use client";
 
+/**
+ * frontend/src/components/Map/NetworkLayerControls.tsx
+ *
+ * Command Center Layer and Road Network Visualization Controls
+ * - Switch highway hierarchy, speed limits, or capacity coloring
+ * - Dynamic legend with command center colors
+ * - Quick corridor focus camera triggers
+ * - Selected intervention segment inspector
+ */
+
 import React from "react";
 import type { ColorMode, SelectedEdge } from "./CityMap";
 
@@ -26,10 +36,13 @@ export function NetworkLayerControls({
   onQuickZoom,
 }: NetworkLayerControlsProps) {
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5 space-y-6">
+    <div
+      className="p-4 rounded-lg space-y-4"
+      style={{ background: "#0B1D2B", border: "1px solid #1B3445" }}
+    >
       {/* Layer Coloring Mode */}
       <div>
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-3">
+        <h3 className="text-[11px] font-bold uppercase tracking-wider text-white mb-2.5">
           Road Color Coding
         </h3>
         <div className="grid grid-cols-3 gap-2">
@@ -43,11 +56,12 @@ export function NetworkLayerControls({
             <button
               key={m.id}
               onClick={() => onColorModeChange(m.id)}
-              className={`px-3 py-2 text-xs font-medium rounded-lg transition-all border ${
-                colorMode === m.id
-                  ? "bg-emerald-600/20 border-emerald-500/80 text-emerald-300 font-semibold"
-                  : "bg-gray-800/80 border-gray-700/60 text-gray-400 hover:text-gray-200 hover:bg-gray-800"
-              }`}
+              className="px-2 py-1.5 text-xs font-mono font-medium rounded transition-all"
+              style={{
+                background: colorMode === m.id ? "rgba(0,184,217,0.15)" : "rgba(6,17,28,0.6)",
+                border: `1px solid ${colorMode === m.id ? "#00B8D9" : "#1B3445"}`,
+                color: colorMode === m.id ? "#00B8D9" : "#8DA5B5",
+              }}
             >
               {m.label}
             </button>
@@ -56,77 +70,80 @@ export function NetworkLayerControls({
       </div>
 
       {/* Dynamic Legend */}
-      <div className="bg-gray-950/60 border border-gray-800/80 rounded-xl p-3.5 space-y-2 text-xs">
-        <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide block">
-          Legend ({colorMode})
+      <div
+        className="p-3 rounded space-y-2 text-xs"
+        style={{ background: "rgba(6,17,28,0.7)", border: "1px solid #1B3445" }}
+      >
+        <span className="text-[10px] font-mono font-semibold uppercase tracking-wider block" style={{ color: "#00B8D9" }}>
+          Legend ({colorMode.toUpperCase()})
         </span>
 
         {colorMode === "highway" && (
-          <div className="grid grid-cols-2 gap-2 text-[11px] text-gray-300">
+          <div className="grid grid-cols-2 gap-1.5 text-[11px]" style={{ color: "#EAF3F8" }}>
             <div className="flex items-center gap-2">
-              <span className="w-3 h-1 rounded bg-[#f59e0b]" />
+              <span className="w-3 h-1 rounded" style={{ background: "#FF9100" }} />
               <span>Trunk Arterials</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-3 h-1 rounded bg-[#10b981]" />
+              <span className="w-3 h-1 rounded" style={{ background: "#00E5FF" }} />
               <span>Primary Roads</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-3 h-1 rounded bg-[#06b6d4]" />
+              <span className="w-3 h-1 rounded" style={{ background: "#00E676" }} />
               <span>Secondary Corridors</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-3 h-1 rounded bg-[#3b82f6]" />
+              <span className="w-3 h-1 rounded" style={{ background: "#2979FF" }} />
               <span>Tertiary Feeders</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-3 h-1 rounded bg-[#64748b]" />
+              <span className="w-3 h-1 rounded" style={{ background: "#546E7A" }} />
               <span>Residential Streets</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-3 h-1.5 rounded bg-[#ef4444]" />
+              <span className="w-3 h-1.5 rounded" style={{ background: "#EF5350" }} />
               <span>Targeted Interventions</span>
             </div>
           </div>
         )}
 
         {colorMode === "speed" && (
-          <div className="grid grid-cols-2 gap-2 text-[11px] text-gray-300">
+          <div className="grid grid-cols-2 gap-1.5 text-[11px]" style={{ color: "#EAF3F8" }}>
             <div className="flex items-center gap-2">
-              <span className="w-3 h-1 rounded bg-[#38bdf8]" />
+              <span className="w-3 h-1 rounded" style={{ background: "#38bdf8" }} />
               <span>&lt; 30 km/h (Slow)</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-3 h-1 rounded bg-[#34d399]" />
+              <span className="w-3 h-1 rounded" style={{ background: "#34d399" }} />
               <span>30 - 50 km/h (Urban)</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-3 h-1 rounded bg-[#fbbf24]" />
+              <span className="w-3 h-1 rounded" style={{ background: "#F5A623" }} />
               <span>50 - 65 km/h (Express)</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-3 h-1 rounded bg-[#f87171]" />
+              <span className="w-3 h-1 rounded" style={{ background: "#EF5350" }} />
               <span>&gt; 65 km/h (High Speed)</span>
             </div>
           </div>
         )}
 
         {colorMode === "capacity" && (
-          <div className="grid grid-cols-2 gap-2 text-[11px] text-gray-300">
+          <div className="grid grid-cols-2 gap-1.5 text-[11px]" style={{ color: "#EAF3F8" }}>
             <div className="flex items-center gap-2">
-              <span className="w-3 h-1 rounded bg-[#94a3b8]" />
+              <span className="w-3 h-1 rounded" style={{ background: "#94a3b8" }} />
               <span>≤ 1,800 veh/hr</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-3 h-1 rounded bg-[#38bdf8]" />
+              <span className="w-3 h-1 rounded" style={{ background: "#00B8D9" }} />
               <span>1,801 - 3,600 veh/hr</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-3 h-1 rounded bg-[#818cf8]" />
+              <span className="w-3 h-1 rounded" style={{ background: "#36C6A0" }} />
               <span>3,601 - 5,400 veh/hr</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-3 h-1 rounded bg-[#c084fc]" />
+              <span className="w-3 h-1 rounded" style={{ background: "#F5A623" }} />
               <span>&gt; 5,400 veh/hr</span>
             </div>
           </div>
@@ -135,7 +152,7 @@ export function NetworkLayerControls({
 
       {/* Quick Corridor Focus */}
       <div>
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
+        <h3 className="text-[11px] font-bold uppercase tracking-wider text-white mb-2">
           Major Corridors Focus
         </h3>
         <div className="grid grid-cols-2 gap-2">
@@ -143,12 +160,16 @@ export function NetworkLayerControls({
             <button
               key={loc.name}
               onClick={() => onQuickZoom?.(loc.name, loc.coords, loc.zoom)}
-              className="text-left p-2.5 rounded-lg bg-gray-800/60 hover:bg-gray-800 border border-gray-700/50 transition-colors group"
+              className="text-left p-2 rounded transition-colors group"
+              style={{
+                background: "rgba(6,17,28,0.6)",
+                border: "1px solid #1B3445",
+              }}
             >
-              <div className="text-xs font-medium text-gray-200 group-hover:text-emerald-400">
+              <div className="text-xs font-mono font-medium text-white group-hover:text-[#00B8D9]">
                 {loc.name}
               </div>
-              <div className="text-[10px] text-gray-500">{loc.desc}</div>
+              <div className="text-[10px]" style={{ color: "#8DA5B5" }}>{loc.desc}</div>
             </button>
           ))}
         </div>
@@ -156,29 +177,34 @@ export function NetworkLayerControls({
 
       {/* Selected Segments List */}
       {selectedEdges.length > 0 && (
-        <div className="border-t border-gray-800 pt-4 space-y-3">
+        <div className="pt-3 space-y-2" style={{ borderTop: "1px solid #1B3445" }}>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-red-300">
+            <span className="text-xs font-mono font-semibold" style={{ color: "#EF5350" }}>
               Selected Interventions ({selectedEdges.length})
             </span>
             <button
               onClick={onClearSelection}
-              className="text-[11px] text-gray-400 hover:text-red-400 underline"
+              className="text-[10px] font-mono hover:underline"
+              style={{ color: "#8DA5B5" }}
             >
               Clear All
             </button>
           </div>
-          <div className="max-h-40 overflow-y-auto space-y-1.5 pr-1 text-xs">
+          <div className="max-h-40 overflow-y-auto space-y-1 pr-1 text-xs font-mono">
             {selectedEdges.map((e) => (
               <div
                 key={e.edge_id}
-                className="flex items-center justify-between p-2 rounded bg-red-950/40 border border-red-900/60"
+                className="flex items-center justify-between p-2 rounded"
+                style={{
+                  background: "rgba(239,83,80,0.1)",
+                  border: "1px solid rgba(239,83,80,0.3)",
+                }}
               >
                 <div>
-                  <div className="font-medium text-gray-200">{e.name}</div>
-                  <div className="text-[10px] text-gray-400 font-mono">{e.edge_id}</div>
+                  <div className="font-medium text-white">{e.name}</div>
+                  <div className="text-[9px]" style={{ color: "#8DA5B5" }}>{e.edge_id}</div>
                 </div>
-                <div className="text-[10px] text-red-400 font-medium">
+                <div className="text-[10px] font-semibold" style={{ color: "#EF5350" }}>
                   {e.length_m.toFixed(0)}m
                 </div>
               </div>
