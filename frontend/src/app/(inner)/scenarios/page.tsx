@@ -1,5 +1,14 @@
 "use client";
 
+/**
+ * frontend/src/app/(inner)/scenarios/page.tsx
+ *
+ * Command Center Scenario Engineering Studio
+ * - Define reproducible traffic simulations across Jaipur, Delhi, and Bengaluru
+ * - Apply targeted interventions: road closures and incident bottlenecks
+ * - Single-run simulation and 5-seed Monte Carlo batch with 95% confidence intervals
+ */
+
 import React, { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -75,7 +84,6 @@ function ScenariosContent() {
         ...form,
       };
 
-      // Add closures intervention if road_closure type
       if (form.scenario_type === "road_closure") {
         const edgeIds = closuresInput
           .split(/[\n,]/)
@@ -90,7 +98,6 @@ function ScenariosContent() {
         };
       }
 
-      // Add incident intervention if incident type
       if (form.scenario_type === "incident") {
         const edgeIds = incidentEdgesInput
           .split(/[\n,]/)
@@ -123,30 +130,45 @@ function ScenariosContent() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-      <div>
-        <h1 className="text-3xl font-extrabold text-white tracking-tight">Scenario Engineering</h1>
-        <p className="text-gray-400 text-sm mt-1">
+    <div
+      className="min-h-screen px-6 py-6 space-y-6"
+      style={{ background: "#06111C", color: "#EAF3F8" }}
+    >
+      {/* Page Header */}
+      <div className="pb-4" style={{ borderBottom: "1px solid #1B3445" }}>
+        <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded text-[11px] font-mono mb-2" style={{ background: "rgba(0,184,217,0.12)", color: "#00B8D9", border: "1px solid rgba(0,184,217,0.3)" }}>
+          URBAN SCENARIO INTELLIGENCE · STOCHASTIC MODELING
+        </div>
+        <h1 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+          <span style={{ color: "#00B8D9" }}>🧪</span> Scenario Engineering &amp; Simulation Studio
+        </h1>
+        <p className="text-xs mt-0.5 max-w-2xl" style={{ color: "#8DA5B5" }}>
           Define reproducible traffic simulations, modify vehicle demand volume, or apply real network interventions such as road closures and incident bottlenecks.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Scenario Config Form */}
-        <div className="lg:col-span-5 bg-gray-900 border border-gray-800 rounded-2xl p-6 space-y-5">
-          <div className="flex items-center justify-between border-b border-gray-800 pb-3">
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+        <div
+          className="lg:col-span-5 p-5 rounded-lg space-y-4"
+          style={{ background: "#0B1D2B", border: "1px solid #1B3445" }}
+        >
+          <div className="flex items-center justify-between pb-3" style={{ borderBottom: "1px solid #1B3445" }}>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full" style={{ background: "#00B8D9" }} />
               Configure New Scenario
             </h2>
-            <span className="text-xs font-mono text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">
-              {form.network_id}
+            <span
+              className="text-[10px] font-mono px-2 py-0.5 rounded"
+              style={{ background: "rgba(0,184,217,0.1)", color: "#00B8D9", border: "1px solid rgba(0,184,217,0.3)" }}
+            >
+              {form.network_id.toUpperCase()}
             </span>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <label className="block">
-              <span className="text-xs text-gray-400 uppercase tracking-wider font-semibold">City & Road Network *</span>
+              <span className="text-[10px] uppercase font-mono block mb-1" style={{ color: "#8DA5B5" }}>City &amp; Road Network *</span>
               <select
                 value={form.network_id}
                 onChange={(e) => {
@@ -157,10 +179,11 @@ function ScenariosContent() {
                     city_id: sel?.city_id || "jaipur",
                   });
                 }}
-                className="mt-1 block w-full bg-gray-950 border border-gray-800 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 font-medium"
+                className="w-full rounded px-3 py-2 text-xs font-mono outline-none"
+                style={{ background: "#06111C", border: "1px solid #1B3445", color: "#EAF3F8" }}
               >
                 {NETWORK_OPTIONS.map((opt) => (
-                  <option key={opt.network_id} value={opt.network_id}>
+                  <option key={opt.network_id} value={opt.network_id} style={{ background: "#0B1D2B" }}>
                     {opt.label}
                   </option>
                 ))}
@@ -168,40 +191,45 @@ function ScenariosContent() {
             </label>
 
             <label className="block">
-              <span className="text-xs text-gray-400 uppercase tracking-wider font-semibold">Scenario Title *</span>
+              <span className="text-[10px] uppercase font-mono block mb-1" style={{ color: "#8DA5B5" }}>Scenario Title *</span>
               <input
                 required
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="mt-1 block w-full bg-gray-950 border border-gray-800 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 font-medium"
+                className="w-full rounded px-3 py-2 text-xs outline-none"
+                style={{ background: "#06111C", border: "1px solid #1B3445", color: "#EAF3F8" }}
                 placeholder="e.g. MI Road Peak Closure Test"
               />
             </label>
 
             <label className="block">
-              <span className="text-xs text-gray-400 uppercase tracking-wider font-semibold">Intervention Strategy *</span>
+              <span className="text-[10px] uppercase font-mono block mb-1" style={{ color: "#8DA5B5" }}>Intervention Strategy *</span>
               <select
                 value={form.scenario_type}
                 onChange={(e) =>
                   setForm({ ...form, scenario_type: e.target.value as ScenarioType })
                 }
-                className="mt-1 block w-full bg-gray-950 border border-gray-800 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"
+                className="w-full rounded px-3 py-2 text-xs outline-none"
+                style={{ background: "#06111C", border: "1px solid #1B3445", color: "#EAF3F8" }}
               >
                 {SCENARIO_TYPES.map((t) => (
-                  <option key={t.value} value={t.value}>{t.label}</option>
+                  <option key={t.value} value={t.value} style={{ background: "#0B1D2B" }}>{t.label}</option>
                 ))}
               </select>
-              <p className="text-xs text-gray-500 mt-1.5 leading-relaxed">
+              <p className="text-[11px] mt-1 leading-relaxed" style={{ color: "#8DA5B5" }}>
                 {SCENARIO_TYPES.find((t) => t.value === form.scenario_type)?.desc}
               </p>
             </label>
 
             {/* Road Closure Configuration Box */}
             {form.scenario_type === "road_closure" && (
-              <div className="bg-red-950/30 border border-red-900/60 rounded-xl p-4 space-y-3">
+              <div
+                className="p-3.5 rounded-lg space-y-2.5"
+                style={{ background: "rgba(239,83,80,0.08)", border: "1px solid rgba(239,83,80,0.3)" }}
+              >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-red-300">Target Road Segments (Closed)</span>
-                  <Link href="/cities" className="text-[11px] text-emerald-400 hover:underline">
+                  <span className="text-[11px] font-mono font-semibold" style={{ color: "#EF5350" }}>Target Road Segments (Closed)</span>
+                  <Link href="/cities" className="text-[10px] font-mono underline" style={{ color: "#00B8D9" }}>
                     Pick on Map →
                   </Link>
                 </div>
@@ -210,32 +238,38 @@ function ScenariosContent() {
                   value={closuresInput}
                   onChange={(e) => setClosuresInput(e.target.value)}
                   placeholder="Paste edge IDs (one per line or comma-separated) e.g. 316420519_8637161036_0"
-                  className="w-full bg-gray-950 border border-red-900/60 rounded-lg p-2.5 text-xs text-red-200 font-mono focus:outline-none focus:border-red-500"
+                  className="w-full rounded p-2 text-xs font-mono outline-none resize-none"
+                  style={{ background: "#06111C", border: "1px solid rgba(239,83,80,0.4)", color: "#EF5350" }}
                 />
                 <input
                   type="text"
                   value={closureReason}
                   onChange={(e) => setClosureReason(e.target.value)}
                   placeholder="Closure justification / reason"
-                  className="w-full bg-gray-950 border border-red-900/60 rounded-lg px-3 py-1.5 text-xs text-gray-300 focus:outline-none"
+                  className="w-full rounded px-2.5 py-1.5 text-xs outline-none"
+                  style={{ background: "#06111C", border: "1px solid #1B3445", color: "#EAF3F8" }}
                 />
               </div>
             )}
 
             {/* Incident Configuration Box */}
             {form.scenario_type === "incident" && (
-              <div className="bg-amber-950/30 border border-amber-900/60 rounded-xl p-4 space-y-3">
-                <span className="text-xs font-semibold text-amber-300 block">Incident Degradation Parameters</span>
+              <div
+                className="p-3.5 rounded-lg space-y-2.5"
+                style={{ background: "rgba(245,166,35,0.08)", border: "1px solid rgba(245,166,35,0.3)" }}
+              >
+                <span className="text-[11px] font-mono font-semibold block" style={{ color: "#F5A623" }}>Incident Degradation Parameters</span>
                 <textarea
                   rows={2}
                   value={incidentEdgesInput}
                   onChange={(e) => setIncidentEdgesInput(e.target.value)}
                   placeholder="Affected edge IDs (e.g. 316420519_8637161036_0)"
-                  className="w-full bg-gray-950 border border-amber-900/60 rounded-lg p-2.5 text-xs text-amber-200 font-mono focus:outline-none focus:border-amber-500"
+                  className="w-full rounded p-2 text-xs font-mono outline-none resize-none"
+                  style={{ background: "#06111C", border: "1px solid rgba(245,166,35,0.4)", color: "#F5A623" }}
                 />
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <label>
-                    <span className="text-gray-400 block mb-1">Capacity Factor ({Math.round(capacityReduction * 100)}%)</span>
+                    <span className="block mb-1 text-[10px] font-mono" style={{ color: "#8DA5B5" }}>Capacity ({Math.round(capacityReduction * 100)}%)</span>
                     <input
                       type="range"
                       min={0.1}
@@ -243,11 +277,11 @@ function ScenariosContent() {
                       step={0.05}
                       value={capacityReduction}
                       onChange={(e) => setCapacityReduction(+e.target.value)}
-                      className="w-full accent-amber-500"
+                      className="w-full accent-[#00B8D9]"
                     />
                   </label>
                   <label>
-                    <span className="text-gray-400 block mb-1">Speed Factor ({Math.round(speedReduction * 100)}%)</span>
+                    <span className="block mb-1 text-[10px] font-mono" style={{ color: "#8DA5B5" }}>Speed ({Math.round(speedReduction * 100)}%)</span>
                     <input
                       type="range"
                       min={0.1}
@@ -255,7 +289,7 @@ function ScenariosContent() {
                       step={0.05}
                       value={speedReduction}
                       onChange={(e) => setSpeedReduction(+e.target.value)}
-                      className="w-full accent-amber-500"
+                      className="w-full accent-[#00B8D9]"
                     />
                   </label>
                 </div>
@@ -265,7 +299,7 @@ function ScenariosContent() {
             {/* Demand Settings */}
             <div className="grid grid-cols-2 gap-3">
               <label className="block">
-                <span className="text-xs text-gray-400 uppercase tracking-wider font-semibold">Vehicle Trips</span>
+                <span className="text-[10px] uppercase font-mono block mb-1" style={{ color: "#8DA5B5" }}>Vehicle Trips</span>
                 <input
                   type="number"
                   min={10}
@@ -277,11 +311,12 @@ function ScenariosContent() {
                       demand: { ...form.demand, vehicle_count: +e.target.value },
                     })
                   }
-                  className="mt-1 block w-full bg-gray-950 border border-gray-800 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 font-mono"
+                  className="w-full rounded px-2.5 py-1.5 text-xs font-mono outline-none"
+                  style={{ background: "#06111C", border: "1px solid #1B3445", color: "#EAF3F8" }}
                 />
               </label>
               <label className="block">
-                <span className="text-xs text-gray-400 uppercase tracking-wider font-semibold">Duration (sec)</span>
+                <span className="text-[10px] uppercase font-mono block mb-1" style={{ color: "#8DA5B5" }}>Duration (sec)</span>
                 <input
                   type="number"
                   min={300}
@@ -294,30 +329,38 @@ function ScenariosContent() {
                       demand: { ...form.demand, duration_seconds: +e.target.value },
                     })
                   }
-                  className="mt-1 block w-full bg-gray-950 border border-gray-800 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 font-mono"
+                  className="w-full rounded px-2.5 py-1.5 text-xs font-mono outline-none"
+                  style={{ background: "#06111C", border: "1px solid #1B3445", color: "#EAF3F8" }}
                 />
               </label>
             </div>
 
             <label className="block">
-              <span className="text-xs text-gray-400 uppercase tracking-wider font-semibold">RNG Seed (Deterministic Simulation)</span>
+              <span className="text-[10px] uppercase font-mono block mb-1" style={{ color: "#8DA5B5" }}>RNG Seed (Deterministic Simulation)</span>
               <input
                 type="number"
                 value={form.demand.seed}
                 onChange={(e) =>
                   setForm({ ...form, demand: { ...form.demand, seed: +e.target.value } })
                 }
-                className="mt-1 block w-full bg-gray-950 border border-gray-800 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 font-mono"
+                className="w-full rounded px-2.5 py-1.5 text-xs font-mono outline-none"
+                style={{ background: "#06111C", border: "1px solid #1B3445", color: "#EAF3F8" }}
               />
             </label>
 
             {submitError && (
-              <div className="bg-red-950 border border-red-800 text-red-300 rounded-xl p-3 text-xs leading-relaxed">
+              <div
+                className="p-3 rounded text-xs font-mono"
+                style={{ background: "rgba(239,83,80,0.12)", border: "1px solid #EF5350", color: "#EF5350" }}
+              >
                 {submitError}
               </div>
             )}
             {submitSuccess && (
-              <div className="bg-emerald-950 border border-emerald-800 text-emerald-300 rounded-xl p-3 text-xs">
+              <div
+                className="p-3 rounded text-xs font-mono"
+                style={{ background: "rgba(54,198,160,0.12)", border: "1px solid #36C6A0", color: "#36C6A0" }}
+              >
                 {submitSuccess}
               </div>
             )}
@@ -325,7 +368,8 @@ function ScenariosContent() {
             <button
               type="submit"
               disabled={creating}
-              className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-semibold rounded-xl transition-all text-sm shadow-lg shadow-emerald-950"
+              className="w-full py-2.5 text-xs font-mono font-medium rounded transition-all disabled:opacity-50"
+              style={{ background: "#00B8D9", color: "#06111C" }}
             >
               {creating ? "Persisting Scenario…" : "Save Scenario Definition"}
             </button>
@@ -334,40 +378,50 @@ function ScenariosContent() {
 
         {/* Existing Scenarios List & Run Runner */}
         <div className="lg:col-span-7 space-y-4">
-          <div className="flex items-center justify-between border-b border-gray-800 pb-3">
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
+          <div className="flex items-center justify-between pb-3" style={{ borderBottom: "1px solid #1B3445" }}>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2">
               <span>Saved Scenarios</span>
-              <span className="px-2 py-0.5 rounded-full bg-gray-800 text-gray-300 text-xs font-mono">
+              <span
+                className="px-2 py-0.5 rounded text-[10px] font-mono"
+                style={{ background: "rgba(0,184,217,0.1)", color: "#00B8D9", border: "1px solid rgba(0,184,217,0.3)" }}
+              >
                 {data?.total ?? 0}
               </span>
             </h2>
             <button
               onClick={() => refetch()}
-              className="text-xs text-gray-400 hover:text-emerald-400 transition-colors"
+              className="text-xs font-mono transition-colors"
+              style={{ color: "#00B8D9" }}
             >
               ↻ Refresh
             </button>
           </div>
 
           {loading && (
-            <div className="flex items-center justify-center p-12 text-gray-500 text-xs">
+            <div className="flex items-center justify-center p-12 text-xs font-mono" style={{ color: "#8DA5B5" }}>
               Loading scenarios from database...
             </div>
           )}
 
           {error && (
-            <div className="bg-red-950/60 border border-red-800 text-red-300 p-4 rounded-xl text-xs">
+            <div
+              className="p-3 rounded text-xs font-mono"
+              style={{ background: "rgba(239,83,80,0.12)", border: "1px solid #EF5350", color: "#EF5350" }}
+            >
               Error fetching scenarios: {error}
             </div>
           )}
 
-          <div className="space-y-4">
+          <div className="space-y-3">
             {data?.scenarios.map((s) => (
               <ScenarioCard key={s.scenario_id} scenario={s} />
             ))}
 
             {data?.total === 0 && !loading && (
-              <div className="bg-gray-900 border border-dashed border-gray-800 rounded-2xl p-8 text-center text-gray-500 text-sm">
+              <div
+                className="p-8 text-center text-xs font-mono rounded-lg"
+                style={{ background: "#0B1D2B", border: "1px dashed #1B3445", color: "#8DA5B5" }}
+              >
                 No scenarios registered yet. Configure your first baseline or intervention scenario on the left.
               </div>
             )}
@@ -433,58 +487,72 @@ function ScenarioCard({
   }
 
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5 hover:border-gray-700 transition-colors space-y-4">
+    <div
+      className="p-4 rounded-lg space-y-3 transition-colors"
+      style={{ background: "#0B1D2B", border: "1px solid #1B3445" }}
+    >
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h3 className="font-bold text-white text-base">{scenario.name}</h3>
-          <div className="flex items-center gap-2 mt-1">
-            <span className="font-mono text-[11px] text-gray-500">{scenario.scenario_id}</span>
-            <span className="text-gray-700">·</span>
-            <span className="font-mono text-[11px] text-emerald-400">{scenario.network_id}</span>
+          <h3 className="font-bold text-white text-sm">{scenario.name}</h3>
+          <div className="flex items-center gap-2 mt-0.5">
+            <span className="font-mono text-[10px]" style={{ color: "#8DA5B5" }}>{scenario.scenario_id}</span>
+            <span style={{ color: "#1B3445" }}>·</span>
+            <span className="font-mono text-[10px]" style={{ color: "#00B8D9" }}>{scenario.network_id}</span>
           </div>
         </div>
-        <span className="px-2.5 py-1 rounded-full bg-gray-800 text-gray-300 text-xs font-mono uppercase">
+        <span
+          className="px-2 py-0.5 rounded text-[10px] font-mono uppercase"
+          style={{ background: "rgba(255,255,255,0.05)", color: "#8DA5B5", border: "1px solid #1B3445" }}
+        >
           {scenario.scenario_type}
         </span>
       </div>
 
-      <div className="grid grid-cols-3 gap-2 bg-gray-950/60 p-3 rounded-xl border border-gray-800/80 text-xs">
+      <div
+        className="grid grid-cols-3 gap-2 p-2.5 rounded text-xs font-mono"
+        style={{ background: "rgba(6,17,28,0.7)", border: "1px solid #1B3445" }}
+      >
         <div>
-          <span className="text-[10px] text-gray-500 uppercase block">Vehicles</span>
-          <span className="font-mono font-semibold text-gray-200">
+          <span className="text-[9px] uppercase block" style={{ color: "#8DA5B5" }}>Vehicles</span>
+          <span className="font-semibold text-white">
             {scenario.demand.vehicle_count.toLocaleString()}
           </span>
         </div>
         <div>
-          <span className="text-[10px] text-gray-500 uppercase block">Duration</span>
-          <span className="font-mono font-semibold text-gray-200">
+          <span className="text-[9px] uppercase block" style={{ color: "#8DA5B5" }}>Duration</span>
+          <span className="font-semibold text-white">
             {scenario.demand.duration_seconds}s
           </span>
         </div>
         <div>
-          <span className="text-[10px] text-gray-500 uppercase block">Seed</span>
-          <span className="font-mono font-semibold text-gray-200">
+          <span className="text-[9px] uppercase block" style={{ color: "#8DA5B5" }}>Seed</span>
+          <span className="font-semibold text-white">
             {scenario.demand.seed ?? 42}
           </span>
         </div>
       </div>
 
       {runResult && (
-        <div className="bg-emerald-950/70 border border-emerald-800/80 rounded-xl p-3.5 space-y-2 text-xs">
-          <div className="flex items-center justify-between text-emerald-300">
+        <div
+          className="p-3 rounded text-xs space-y-1.5 font-mono"
+          style={{ background: "rgba(54,198,160,0.12)", border: "1px solid rgba(54,198,160,0.3)" }}
+        >
+          <div className="flex items-center justify-between" style={{ color: "#36C6A0" }}>
             <span>✓ Simulation {runResult.status}:</span>
-            <span className="font-mono font-bold text-emerald-200">{runResult.run_id}</span>
+            <span className="font-bold">{runResult.run_id}</span>
           </div>
-          <div className="flex items-center gap-3 pt-1 border-t border-emerald-900/60 text-[11px]">
+          <div className="flex items-center gap-3 pt-1 text-[11px]" style={{ borderTop: "1px solid rgba(54,198,160,0.2)" }}>
             <Link
-              href={`/simulations`}
-              className="text-emerald-400 underline font-semibold hover:text-emerald-300"
+              href="/simulations"
+              className="underline font-semibold hover:opacity-80"
+              style={{ color: "#00B8D9" }}
             >
               Inspect Metrics →
             </Link>
             <Link
-              href={`/compare`}
-              className="text-emerald-400 underline font-semibold hover:text-emerald-300"
+              href="/compare"
+              className="underline font-semibold hover:opacity-80"
+              style={{ color: "#00B8D9" }}
             >
               Compare with Baseline →
             </Link>
@@ -493,59 +561,72 @@ function ScenarioCard({
       )}
 
       {runError && (
-        <div className="bg-red-950 border border-red-800 text-red-300 rounded-xl p-3 text-xs">
+        <div
+          className="p-3 rounded text-xs font-mono"
+          style={{ background: "rgba(239,83,80,0.12)", border: "1px solid #EF5350", color: "#EF5350" }}
+        >
           {runError}
         </div>
       )}
 
       {mcResult && (
-        <div className="bg-indigo-950/40 border border-indigo-800/80 rounded-xl p-4 space-y-3 text-xs">
-          <div className="flex items-center justify-between text-indigo-300">
-            <span className="font-semibold flex items-center gap-1.5">
+        <div
+          className="p-3.5 rounded-lg space-y-2.5 text-xs"
+          style={{ background: "rgba(0,184,217,0.06)", border: "1px solid rgba(0,184,217,0.3)" }}
+        >
+          <div className="flex items-center justify-between" style={{ color: "#00B8D9" }}>
+            <span className="font-semibold flex items-center gap-1.5 font-mono text-[11px]">
               <span>🎲</span> Monte Carlo Batch Simulation (95% CI)
             </span>
-            <span className="font-mono text-[11px] text-indigo-400">
+            <span className="font-mono text-[10px]" style={{ color: "#8DA5B5" }}>
               {mcResult.seed_count} seeds · {mcResult.total_execution_time_seconds.toFixed(2)}s
             </span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {Object.entries(mcResult.metrics_summary).map(([metricKey, m]) => (
-              <div key={metricKey} className="bg-gray-950/80 p-2.5 rounded-lg border border-indigo-900/40">
-                <span className="text-[10px] text-gray-400 block truncate">{m.metric_name}</span>
+              <div
+                key={metricKey}
+                className="p-2 rounded"
+                style={{ background: "rgba(6,17,28,0.7)", border: "1px solid #1B3445" }}
+              >
+                <span className="text-[9px] block truncate" style={{ color: "#8DA5B5" }}>{m.metric_name}</span>
                 <div className="text-white font-mono font-bold text-xs mt-0.5">
-                  {m.mean.toFixed(1)} <span className="text-[10px] text-gray-500 font-normal">{m.unit}</span>
+                  {m.mean.toFixed(1)} <span className="text-[9px] font-normal" style={{ color: "#8DA5B5" }}>{m.unit}</span>
                 </div>
-                <div className="text-[10px] text-indigo-300/90 font-mono mt-1">
+                <div className="text-[10px] font-mono mt-1" style={{ color: "#00B8D9" }}>
                   ±{((m.ci_95_upper - m.ci_95_lower) / 2).toFixed(1)} (95% CI)
                 </div>
-                <div className="text-[9px] text-gray-500 font-mono mt-0.5">
+                <div className="text-[9px] font-mono mt-0.5" style={{ color: "#8DA5B5" }}>
                   [{m.ci_95_lower.toFixed(1)} - {m.ci_95_upper.toFixed(1)}]
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="text-[10px] text-gray-400 flex items-center justify-between border-t border-indigo-950 pt-2">
+          <div className="text-[10px] font-mono flex items-center justify-between pt-1.5" style={{ borderTop: "1px solid #1B3445", color: "#8DA5B5" }}>
             <span>RNG Seeds: [{mcResult.seeds.join(", ")}]</span>
-            <span className="font-mono">{mcResult.individual_run_ids.length} batch runs recorded</span>
+            <span>{mcResult.individual_run_ids.length} batch runs</span>
           </div>
         </div>
       )}
 
       {mcError && (
-        <div className="bg-red-950 border border-red-800 text-red-300 rounded-xl p-3 text-xs">
+        <div
+          className="p-3 rounded text-xs font-mono"
+          style={{ background: "rgba(239,83,80,0.12)", border: "1px solid #EF5350", color: "#EF5350" }}
+        >
           Monte Carlo Error: {mcError}
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-        <label className="flex items-center gap-2 text-xs text-gray-400 cursor-pointer">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2" style={{ borderTop: "1px solid #1B3445" }}>
+        <label className="flex items-center gap-2 text-xs cursor-pointer" style={{ color: "#8DA5B5" }}>
           <input
             type="checkbox"
             checked={runAsync}
             onChange={(e) => setRunAsync(e.target.checked)}
-            className="rounded bg-gray-800 border-gray-700 text-emerald-500 focus:ring-0"
+            className="rounded"
           />
           <span>Background Execution (Celery/Async queue)</span>
         </label>
@@ -554,12 +635,13 @@ function ScenarioCard({
           <button
             onClick={handleMonteCarloRun}
             disabled={mcRunning || running}
-            className="px-3 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white rounded-lg transition-all shadow-md shadow-indigo-950 flex items-center justify-center gap-1.5"
+            className="px-3 py-1.5 text-xs font-mono font-medium rounded transition-all disabled:opacity-50 flex items-center justify-center gap-1.5"
+            style={{ background: "rgba(0,184,217,0.15)", color: "#00B8D9", border: "1px solid #00B8D9" }}
             title="Execute 5 stochastic seed runs and compute 95% Confidence Intervals"
           >
             {mcRunning ? (
               <>
-                <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <div className="w-2.5 h-2.5 border-2 border-[#00B8D9] border-t-transparent rounded-full animate-spin" />
                 <span>Simulating 5 Seeds...</span>
               </>
             ) : (
@@ -572,11 +654,12 @@ function ScenarioCard({
           <button
             onClick={handleRun}
             disabled={running || mcRunning}
-            className="px-4 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white rounded-lg transition-all shadow-md shadow-emerald-950 flex items-center justify-center gap-2"
+            className="px-3 py-1.5 text-xs font-mono font-medium rounded transition-all disabled:opacity-50 flex items-center justify-center gap-1.5"
+            style={{ background: "#36C6A0", color: "#06111C" }}
           >
             {running ? (
               <>
-                <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <div className="w-2.5 h-2.5 border-2 border-black border-t-transparent rounded-full animate-spin" />
                 <span>Simulating...</span>
               </>
             ) : (
@@ -593,7 +676,7 @@ function ScenarioCard({
 
 export default function ScenariosPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-gray-500 text-sm">Loading Scenario Engineering Studio...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-xs font-mono" style={{ color: "#8DA5B5" }}>Loading Scenario Engineering Studio...</div>}>
       <ScenariosContent />
     </Suspense>
   );
