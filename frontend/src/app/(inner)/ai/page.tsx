@@ -1,10 +1,11 @@
 "use client";
 
 /**
- * frontend/src/app/ai/page.tsx
+ * frontend/src/app/(inner)/ai/page.tsx
  *
- * AI Copilot Chat Page — grounded RAG Q&A with citation badges.
+ * Command Center AI Copilot Studio — Grounded RAG with Provenance & Citations.
  *
+ * Answers backed by Jaipur, Delhi, and Bengaluru CMP master plans & live simulation telemetry.
  * Uses POST /api/ai/chat → { answer, citations, data_label, tools_used, confidence }
  */
 
@@ -22,20 +23,20 @@ interface ChatMessage {
   timestamp: Date;
 }
 
-// ── Small UI helpers ─────────────────────────────────────────────────────────
+// ── UI helpers ─────────────────────────────────────────────────────────────
 
 function DataLabelBadge({ label }: { label: string }) {
-  const styles: Record<string, string> = {
-    CITED_DOCUMENT: "bg-emerald-900 border-emerald-700 text-emerald-300",
-    SIMULATED: "bg-blue-900 border-blue-700 text-blue-300",
-    UNCERTAIN: "bg-amber-900 border-amber-700 text-amber-300",
-    INSUFFICIENT_EVIDENCE: "bg-red-900 border-red-700 text-red-300",
+  const styles: Record<string, { bg: string; border: string; text: string }> = {
+    CITED_DOCUMENT: { bg: "rgba(54,198,160,0.12)", border: "rgba(54,198,160,0.3)", text: "#36C6A0" },
+    SIMULATED: { bg: "rgba(0,184,217,0.12)", border: "rgba(0,184,217,0.3)", text: "#00B8D9" },
+    UNCERTAIN: { bg: "rgba(245,166,35,0.12)", border: "rgba(245,166,35,0.3)", text: "#F5A623" },
+    INSUFFICIENT_EVIDENCE: { bg: "rgba(239,83,80,0.12)", border: "rgba(239,83,80,0.3)", text: "#EF5350" },
   };
-  const cls =
-    styles[label] ?? "bg-gray-800 border-gray-700 text-gray-400";
+  const s = styles[label] ?? { bg: "rgba(141,165,181,0.12)", border: "rgba(141,165,181,0.3)", text: "#8DA5B5" };
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 rounded-full border text-xs font-mono font-semibold ${cls}`}
+      className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-semibold"
+      style={{ background: s.bg, border: `1px solid ${s.border}`, color: s.text }}
     >
       {label}
     </span>
@@ -46,9 +47,10 @@ function CitationBadge({ cite, idx }: { cite: string; idx: number }) {
   return (
     <span
       title={cite}
-      className="inline-flex items-center gap-1 px-2 py-0.5 bg-gray-800 border border-gray-700 rounded text-xs text-gray-300 font-mono max-w-[260px] truncate"
+      className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono max-w-[280px] truncate"
+      style={{ background: "#06111C", border: "1px solid #1B3445", color: "#EAF3F8" }}
     >
-      <span className="text-emerald-400 shrink-0">[{idx + 1}]</span>
+      <span className="shrink-0" style={{ color: "#00B8D9" }}>[{idx + 1}]</span>
       {cite}
     </span>
   );
@@ -56,7 +58,10 @@ function CitationBadge({ cite, idx }: { cite: string; idx: number }) {
 
 function ToolBadge({ tool }: { tool: string }) {
   return (
-    <span className="inline-flex items-center px-2 py-0.5 bg-indigo-900 border border-indigo-700 rounded text-xs text-indigo-300 font-mono">
+    <span
+      className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono"
+      style={{ background: "rgba(0,184,217,0.1)", border: "1px solid rgba(0,184,217,0.25)", color: "#00B8D9" }}
+    >
       ⚙ {tool}
     </span>
   );
@@ -64,15 +69,14 @@ function ToolBadge({ tool }: { tool: string }) {
 
 function ConfidenceBar({ value }: { value: number }) {
   const pct = Math.round(value * 100);
-  const color =
-    pct >= 75 ? "bg-emerald-500" : pct >= 40 ? "bg-amber-500" : "bg-red-500";
+  const color = pct >= 75 ? "#36C6A0" : pct >= 40 ? "#F5A623" : "#EF5350";
   return (
-    <div className="flex items-center gap-2 text-xs text-gray-500">
+    <div className="flex items-center gap-2 text-[10px] font-mono" style={{ color: "#8DA5B5" }}>
       <span>Confidence</span>
-      <div className="w-20 h-1.5 bg-gray-800 rounded-full overflow-hidden">
-        <div className={`h-full ${color} rounded-full`} style={{ width: `${pct}%` }} />
+      <div className="w-16 h-1.5 rounded-full overflow-hidden" style={{ background: "#06111C" }}>
+        <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: color }} />
       </div>
-      <span className="font-mono">{pct}%</span>
+      <span className="font-semibold text-white">{pct}%</span>
     </div>
   );
 }
@@ -86,29 +90,27 @@ function AuditPanel({ entries }: { entries: CopilotAuditEntry[] }) {
     <div className="mt-2">
       <button
         onClick={() => setOpen((p) => !p)}
-        className="text-xs text-gray-500 hover:text-gray-300 transition-colors"
+        className="text-[10px] font-mono transition-colors"
+        style={{ color: "#8DA5B5" }}
       >
         {open ? "▼" : "▶"} Tool audit log ({entries.length} calls)
       </button>
       {open && (
-        <div className="mt-2 rounded-lg bg-gray-900 border border-gray-800 p-3 space-y-2 text-xs font-mono">
+        <div
+          className="mt-1.5 rounded p-2.5 space-y-1.5 text-[10px] font-mono"
+          style={{ background: "#06111C", border: "1px solid #1B3445" }}
+        >
           {entries.map((e, i) => (
             <div key={i} className="flex flex-col gap-0.5">
               <div className="flex items-center gap-2">
-                <span className="text-indigo-400">⚙ {e.tool_name}</span>
-                <span
-                  className={
-                    e.approved
-                      ? "text-emerald-400"
-                      : "text-red-400"
-                  }
-                >
+                <span style={{ color: "#00B8D9" }}>⚙ {e.tool_name}</span>
+                <span style={{ color: e.approved ? "#36C6A0" : "#EF5350" }}>
                   {e.approved ? "✓ approved" : "✗ blocked"}
                 </span>
-                <span className="text-gray-600">{e.timestamp}</span>
+                <span style={{ color: "#8DA5B5" }}>{e.timestamp}</span>
               </div>
               {e.result_summary && (
-                <span className="text-gray-500 pl-4 truncate">
+                <span className="pl-4 truncate" style={{ color: "#8DA5B5" }}>
                   {e.result_summary}
                 </span>
               )}
@@ -125,15 +127,18 @@ function AuditPanel({ entries }: { entries: CopilotAuditEntry[] }) {
 function AssistantBubble({ msg }: { msg: ChatMessage }) {
   const r = msg.response;
   return (
-    <div className="flex flex-col gap-2">
-      <div className="rounded-2xl rounded-tl-sm bg-gray-900 border border-gray-800 px-5 py-4 max-w-3xl">
-        {/* Answer text — simple newline-aware rendering */}
-        <div className="text-gray-100 text-sm leading-relaxed whitespace-pre-wrap">
+    <div className="flex flex-col gap-1.5">
+      <div
+        className="rounded-lg rounded-tl-none p-4 max-w-3xl"
+        style={{ background: "#0B1D2B", border: "1px solid #1B3445" }}
+      >
+        {/* Answer text */}
+        <div className="text-xs leading-relaxed whitespace-pre-wrap font-sans" style={{ color: "#EAF3F8" }}>
           {msg.text}
         </div>
 
         {r && (
-          <div className="mt-3 space-y-2">
+          <div className="mt-3 space-y-2 pt-2.5" style={{ borderTop: "1px solid #1B3445" }}>
             {/* Data label + confidence */}
             <div className="flex flex-wrap items-center gap-2">
               <DataLabelBadge label={r.data_label} />
@@ -143,7 +148,7 @@ function AssistantBubble({ msg }: { msg: ChatMessage }) {
             {/* Citations */}
             {r.citations.length > 0 && (
               <div className="flex flex-col gap-1">
-                <span className="text-xs text-gray-600">Sources</span>
+                <span className="text-[10px] font-mono uppercase" style={{ color: "#8DA5B5" }}>Sources &amp; Master Plans</span>
                 <div className="flex flex-wrap gap-1">
                   {r.citations.map((c, i) => (
                     <CitationBadge key={i} cite={c} idx={i} />
@@ -166,7 +171,7 @@ function AssistantBubble({ msg }: { msg: ChatMessage }) {
           </div>
         )}
       </div>
-      <span className="text-xs text-gray-700 pl-1">
+      <span className="text-[10px] font-mono pl-1" style={{ color: "#8DA5B5" }}>
         {msg.timestamp.toLocaleTimeString()}
       </span>
     </div>
@@ -177,7 +182,7 @@ function AssistantBubble({ msg }: { msg: ChatMessage }) {
 
 const SUGGESTED: string[] = [
   "What are the peak hour volume and bus priority plans for Silk Board in Bengaluru?",
-  "Explain the signal timing recommendations for Jaipur MI Road.",
+  "Explain the signal timing recommendations for Jaipur MI Road corridor.",
   "What infrastructure improvements are planned in the Delhi Master Plan 2041?",
   "What does the Bengaluru CMP 2035 recommend for Outer Ring Road signal cycles?",
   "Compare the BPR travel time for baseline vs road closure scenarios.",
@@ -249,28 +254,35 @@ export default function AICopilotPage() {
   const isEmpty = messages.length === 0;
 
   return (
-    <div className="flex flex-col h-[calc(100vh-64px)] max-w-4xl mx-auto px-4">
+    <div
+      className="flex flex-col h-[calc(100vh-48px)] max-w-5xl mx-auto px-6"
+      style={{ background: "#06111C", color: "#EAF3F8" }}
+    >
       {/* Header */}
-      <div className="py-5 border-b border-gray-800 flex items-center justify-between">
+      <div className="py-4 flex items-center justify-between" style={{ borderBottom: "1px solid #1B3445" }}>
         <div>
-          <h1 className="text-xl font-bold text-white flex items-center gap-2">
-            <span className="text-2xl">🤖</span> AI Copilot
+          <div className="inline-flex items-center gap-2 px-2 py-0.5 rounded text-[10px] font-mono mb-1" style={{ background: "rgba(0,184,217,0.12)", color: "#00B8D9", border: "1px solid rgba(0,184,217,0.3)" }}>
+            AGENTIC AI COPILOT · ZERO HALLUCINATION
+          </div>
+          <h1 className="text-base font-bold text-white flex items-center gap-2">
+            <span style={{ color: "#00B8D9" }}>🤖</span> Urban Intelligence Copilot
           </h1>
-          <p className="text-xs text-gray-500 mt-0.5">
-            Grounded RAG — answers backed by planning documents &amp; live
-            simulation data
+          <p className="text-[11px] mt-0.5" style={{ color: "#8DA5B5" }}>
+            Grounded RAG — citations backed by Jaipur CMP 2025, Delhi MPD 2041, Bengaluru CMP 2035 &amp; BPR simulations.
           </p>
         </div>
+
         {/* City selector */}
         <div className="flex items-center gap-2">
-          <span className="text-xs text-gray-500">City context</span>
+          <span className="text-[10px] font-mono uppercase" style={{ color: "#8DA5B5" }}>City Context:</span>
           <select
             value={cityId}
             onChange={(e) => setCityId(e.target.value)}
-            className="bg-gray-800 border border-gray-700 text-gray-200 text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            className="rounded px-2.5 py-1 text-xs font-mono outline-none"
+            style={{ background: "#0B1D2B", border: "1px solid #1B3445", color: "#00B8D9" }}
           >
             {CITIES.map((c) => (
-              <option key={c.id} value={c.id}>
+              <option key={c.id} value={c.id} style={{ background: "#0B1D2B", color: "#EAF3F8" }}>
                 {c.name}
               </option>
             ))}
@@ -279,28 +291,29 @@ export default function AICopilotPage() {
       </div>
 
       {/* Messages area */}
-      <div className="flex-1 overflow-y-auto py-6 space-y-6">
+      <div className="flex-1 overflow-y-auto py-5 space-y-5">
         {isEmpty && (
-          <div className="flex flex-col items-center justify-center h-full gap-6 text-center">
-            <div className="text-5xl">🏙️</div>
+          <div className="flex flex-col items-center justify-center h-full gap-5 text-center">
+            <div className="text-4xl" style={{ color: "#00B8D9" }}>🏙️</div>
             <div className="space-y-1">
-              <p className="text-gray-300 font-medium">
-                Ask anything about urban planning or traffic simulation
+              <p className="text-sm font-semibold text-white">
+                Ask anything about urban planning, corridor congestion, or simulation results
               </p>
-              <p className="text-gray-600 text-sm">
-                Answers are grounded in indexed planning documents and real
-                simulation results — no hallucinations.
+              <p className="text-xs" style={{ color: "#8DA5B5" }}>
+                Every answer is grounded in indexed planning documents and real simulation results with complete provenance.
               </p>
             </div>
+
             {/* Suggested prompts */}
             <div className="grid gap-2 max-w-xl w-full">
               {SUGGESTED.map((s) => (
                 <button
                   key={s}
                   onClick={() => applySuggestion(s)}
-                  className="text-left px-4 py-2.5 bg-gray-900 border border-gray-800 hover:border-emerald-700 hover:text-emerald-300 rounded-xl text-sm text-gray-400 transition-colors"
+                  className="text-left px-3.5 py-2.5 rounded text-xs transition-colors group"
+                  style={{ background: "#0B1D2B", border: "1px solid #1B3445", color: "#8DA5B5" }}
                 >
-                  {s}
+                  <span className="group-hover:text-[#00B8D9] transition-colors">{s}</span>
                 </button>
               ))}
             </div>
@@ -311,10 +324,13 @@ export default function AICopilotPage() {
           msg.role === "user" ? (
             <div key={msg.id} className="flex justify-end">
               <div className="flex flex-col items-end gap-1">
-                <div className="rounded-2xl rounded-tr-sm bg-emerald-800 border border-emerald-700 px-4 py-3 max-w-xl text-white text-sm">
+                <div
+                  className="rounded-lg rounded-tr-none px-4 py-2.5 max-w-xl text-xs font-medium"
+                  style={{ background: "rgba(0,184,217,0.15)", border: "1px solid #00B8D9", color: "#EAF3F8" }}
+                >
                   {msg.text}
                 </div>
-                <span className="text-xs text-gray-700 pr-1">
+                <span className="text-[10px] font-mono pr-1" style={{ color: "#8DA5B5" }}>
                   {msg.timestamp.toLocaleTimeString()}
                 </span>
               </div>
@@ -329,13 +345,16 @@ export default function AICopilotPage() {
         {/* Loading indicator */}
         {loading && (
           <div className="flex justify-start">
-            <div className="rounded-2xl rounded-tl-sm bg-gray-900 border border-gray-800 px-5 py-4">
+            <div
+              className="rounded-lg rounded-tl-none px-4 py-3"
+              style={{ background: "#0B1D2B", border: "1px solid #1B3445" }}
+            >
               <div className="flex gap-1.5 items-center">
-                <span className="w-2 h-2 bg-emerald-400 rounded-full animate-bounce [animation-delay:0ms]" />
-                <span className="w-2 h-2 bg-emerald-400 rounded-full animate-bounce [animation-delay:150ms]" />
-                <span className="w-2 h-2 bg-emerald-400 rounded-full animate-bounce [animation-delay:300ms]" />
-                <span className="text-xs text-gray-600 ml-2">
-                  Copilot thinking…
+                <span className="w-1.5 h-1.5 rounded-full animate-bounce [animation-delay:0ms]" style={{ background: "#00B8D9" }} />
+                <span className="w-1.5 h-1.5 rounded-full animate-bounce [animation-delay:150ms]" style={{ background: "#00B8D9" }} />
+                <span className="w-1.5 h-1.5 rounded-full animate-bounce [animation-delay:300ms]" style={{ background: "#00B8D9" }} />
+                <span className="text-xs font-mono ml-2" style={{ color: "#8DA5B5" }}>
+                  Searching vector database &amp; synthesizing citation-backed response…
                 </span>
               </div>
             </div>
@@ -345,7 +364,10 @@ export default function AICopilotPage() {
         {/* Error */}
         {error && (
           <div className="flex justify-center">
-            <div className="px-4 py-2 bg-red-950 border border-red-800 rounded-lg text-red-400 text-sm">
+            <div
+              className="px-4 py-2 rounded text-xs font-mono"
+              style={{ background: "rgba(239,83,80,0.12)", border: "1px solid #EF5350", color: "#EF5350" }}
+            >
               ⚠ {error}
             </div>
           </div>
@@ -355,26 +377,27 @@ export default function AICopilotPage() {
       </div>
 
       {/* Input bar */}
-      <div className="border-t border-gray-800 py-4">
-        <form onSubmit={handleSubmit} className="flex gap-3">
+      <div className="py-3" style={{ borderTop: "1px solid #1B3445" }}>
+        <form onSubmit={handleSubmit} className="flex gap-2">
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask about traffic, urban planning, simulation results…"
+            placeholder="Ask about corridor traffic, planning guidelines, signal timing or simulation results…"
             disabled={loading}
-            className="flex-1 bg-gray-900 border border-gray-700 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 rounded-xl px-4 py-3 text-sm text-gray-100 placeholder-gray-600 outline-none transition-colors disabled:opacity-50"
+            className="flex-1 rounded px-3 py-2 text-xs outline-none transition-colors disabled:opacity-50"
+            style={{ background: "#0B1D2B", border: "1px solid #1B3445", color: "#EAF3F8" }}
           />
           <button
             type="submit"
             disabled={loading || !input.trim()}
-            className="px-5 py-3 bg-emerald-600 hover:bg-emerald-500 disabled:bg-gray-800 disabled:text-gray-600 text-white font-semibold rounded-xl transition-colors text-sm"
+            className="px-4 py-2 text-xs font-mono font-medium rounded transition-colors disabled:opacity-50"
+            style={{ background: "#00B8D9", color: "#06111C" }}
           >
             Send
           </button>
         </form>
-        <p className="text-xs text-gray-700 mt-2 text-center">
-          Urbynex AI Copilot · Zero-fabrication policy · All answers cite
-          source documents or simulation data
+        <p className="text-[10px] mt-1.5 text-center font-mono" style={{ color: "#8DA5B5" }}>
+          Urbynex AI Copilot · Zero-fabrication policy · All answers cite official master plans or live telemetry
         </p>
       </div>
     </div>
