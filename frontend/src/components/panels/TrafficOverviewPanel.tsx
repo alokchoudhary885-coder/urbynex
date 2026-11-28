@@ -1,25 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useLatestNetworkTelemetry } from "@/lib/hooks/useLatestNetworkTelemetry";
 
 /**
  * TrafficOverviewPanel.tsx
  * Left floating intelligence panel — Traffic Overview + AI Copilot status.
- * Data from: GET /api/simulations?limit=1 (real backend), fallback to "--".
+ * Data from: GET /api/simulations + /api/simulations/{run_id}/metrics (real backend), fallback to "--".
  */
-
-interface SimRun {
-  id: string;
-  status: string;
-  metrics?: {
-    avg_travel_time_s?: number;
-    avg_speed_kmh?: number;
-    throughput_veh_h?: number;
-    avg_vc_ratio?: number;
-    total_delay_h?: number;
-  };
-}
 
 // Mini sparkline bar chart using SVG
 function Sparkline({ values }: { values: number[] }) {
@@ -105,30 +93,16 @@ const TRAFFIC_DISTRIBUTION = [
 // Mock hourly traffic flow values (relative pattern, not fake metrics)
 const MOCK_TREND = [30, 45, 52, 61, 70, 68, 72, 65, 58, 62, 70, 65];
 
-export function TrafficOverviewPanel() {
-  const [latestRun, setLatestRun] = useState<SimRun | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-    fetch(`${API}/api/simulations?limit=1`)
-      .then((r) => r.json())
-      .then((data: SimRun[] | { runs?: SimRun[] }) => {
-        const runs = Array.isArray(data) ? data : data?.runs || [];
-        if (runs.length > 0) setLatestRun(runs[0]);
-      })
-      .catch(() => {/* silent — show "--" */})
-      .finally(() => setLoading(false));
-  }, []);
+export function TrafficOverviewPanel({ networkId = "jaipur_v1" }: { networkId?: string }) {
+  const { telemetry, loading } = useLatestNetworkTelemetry(networkId);
 
   // Derive congestion % from avg V/C ratio (capped at 100%)
-  const vcRatio = latestRun?.metrics?.avg_vc_ratio;
+  const vcRatio = telemetry?.avgVcRatio ?? null;
   const congestionPct =
-    vcRatio !== undefined && vcRatio !== null
-      ? Math.min(Math.round(vcRatio * 100), 100)
-      : null;
+    vcRatio !== null ? Math.min(Math.round(vcRatio * 100), 100) : null;
 
-  const avgSpeed = latestRun?.metrics?.avg_speed_kmh;
+  const avgSpeed = telemetry?.avgSpeedKmh ?? null;
+  const hasTelemetry = telemetry !== null;
 
   return (
     <div
@@ -187,9 +161,9 @@ export function TrafficOverviewPanel() {
           </span>
         </div>
       )}
-      {!latestRun && !loading && (
+      {!hasTelemetry && !loading && (
         <div className="text-center py-1" style={{ color: "#8DA5B5", fontSize: "9px" }}>
-          No simulation data yet
+          No simulation data yet for {networkId.replace("_v1", "")}
         </div>
       )}
 

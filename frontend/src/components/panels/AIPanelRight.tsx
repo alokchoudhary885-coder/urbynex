@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
+import { useLatestNetworkTelemetry } from "@/lib/hooks/useLatestNetworkTelemetry";
 
 /**
  * AIPanelRight.tsx
@@ -57,31 +58,11 @@ const AQI_FORECAST = [
   { time: "18:00", aqi: 44, color: "#36C6A0" },
 ];
 
-interface SimRun {
-  id: string;
-  network_id?: string;
-  metrics?: {
-    avg_vc_ratio?: number;
-    throughput_veh_h?: number;
-  };
-}
-
-export function AIPanelRight() {
-  const [latestRun, setLatestRun] = useState<SimRun | null>(null);
+export function AIPanelRight({ networkId = "jaipur_v1" }: { networkId?: string }) {
+  const { telemetry } = useLatestNetworkTelemetry(networkId);
   const [approveClicked, setApproveClicked] = useState(false);
 
-  useEffect(() => {
-    const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-    fetch(`${API}/api/simulations?limit=1`)
-      .then((r) => r.json())
-      .then((data: SimRun[] | { runs?: SimRun[] }) => {
-        const runs = Array.isArray(data) ? data : data?.runs || [];
-        if (runs.length > 0) setLatestRun(runs[0]);
-      })
-      .catch(() => {});
-  }, []);
-
-  const vcRatio = latestRun?.metrics?.avg_vc_ratio;
+  const vcRatio = telemetry?.avgVcRatio ?? null;
 
   return (
     <div
