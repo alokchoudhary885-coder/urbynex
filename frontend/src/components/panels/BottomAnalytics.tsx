@@ -54,18 +54,38 @@ export function BottomAnalytics({ networkId = "jaipur_v1" }: { networkId?: strin
 
   useEffect(() => {
     const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+    // Map network_id -> city_id for the networks endpoint
+    const cityId = networkId.replace("_v1", "");
     Promise.allSettled([
       fetch(`${API}/api/data/live/status`).then((r) => r.json()),
-      fetch(`${API}/api/networks/${networkId}/geojson`).then((r) => r.json()),
+      fetch(`${API}/api/cities/${cityId}/networks`).then((r) => r.json()),
       fetch(`${API}/api/simulations?limit=10`).then((r) => r.json()),
-    ]).then(([statusRes, geoRes, simsRes]) => {
+    ]).then(([statusRes, networkRes, simsRes]) => {
       if (statusRes.status === "fulfilled" && statusRes.value) {
         setDataStatus(statusRes.value as DataStatus);
       }
-      if (geoRes.status === "fulfilled" && geoRes.value) {
-        const geo = geoRes.value as { features?: unknown[] };
-        const featureCount = geo.features?.length ?? 0;
-        setNetMeta({ edge_count: featureCount, node_count: Math.round(featureCount * 0.48) });
+      if (networkRes.status === "fulfilled" && networkRes.value) {
+        // Try real network metadata first (array of CityNetwork)
+        const nets = Array.isArray(networkRes.value)
+          ? networkRes.value
+          : networkRes.value?.networks ?? [];
+        const net = nets.find(
+          (n: { network_id?: string }) => n.network_id === networkId
+        ) ?? nets[0];
+        if (net) {
+          setNetMeta({
+            node_count: net.node_count,
+            edge_count: net.edge_count,
+            total_length_km: net.total_road_length_km,
+          });
+        } else {
+          // Fallback: estimate from GeoJSON feature count
+          const geo = networkRes.value as { features?: unknown[] };
+          const featureCount = geo.features?.length ?? 0;
+          if (featureCount > 0) {
+            setNetMeta({ edge_count: featureCount, node_count: Math.round(featureCount * 0.48) });
+          }
+        }
       }
       if (simsRes.status === "fulfilled" && simsRes.value) {
         const val = simsRes.value as SimRun[] | SimRunResponse;
@@ -98,17 +118,11 @@ export function BottomAnalytics({ networkId = "jaipur_v1" }: { networkId?: strin
 
   return (
     <div
-      className="flex items-stretch gap-2 px-3 py-2"
+      className="fixed left-0 md:left-[56px] right-0 bottom-0 z-20 flex items-stretch gap-2 px-3 py-2 overflow-x-auto"
       style={{
-        position: "fixed",
-        left: "56px",
-        right: 0,
-        bottom: 0,
         height: "100px",
         background: "#081827",
         borderTop: "1px solid #1B3445",
-        zIndex: 20,
-        overflowX: "auto",
       }}
     >
       {/* ── 1. DATA STATUS ─────────────────────────── */}
@@ -196,7 +210,13 @@ export function BottomAnalytics({ networkId = "jaipur_v1" }: { networkId?: strin
       {/* ── 5. KEY STATISTICS ──────────────────────── */}
       <Card title="Key Statistics">
         <div className="space-y-0.5">
-          <StatRow label="Total Road Length" value={netMeta ? `${Math.round((netMeta.edge_count ?? 0) * 0.045)} km` : "—"} />
+          <StatRow label="Total Road Length" value={
+            netMeta?.total_length_km != null
+              ? `${netMeta.total_length_km.toFixed(1)} km`
+              : netMeta?.edge_count != null
+              ? `~${Math.round(netMeta.edge_count * 0.045)} km`
+              : "—"
+          } />
           <StatRow label="Network Nodes"     value={loading ? "…" : `${(netMeta?.node_count ?? 0).toLocaleString()}`} />
           <StatRow label="Road Segments"     value={loading ? "…" : `${(netMeta?.edge_count ?? 0).toLocaleString()}`} />
           <StatRow label="Daily Metro Riders" value="490K+" />
