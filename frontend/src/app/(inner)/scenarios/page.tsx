@@ -432,6 +432,12 @@ function ScenariosContent() {
   );
 }
 
+const NETWORK_CITY_META: Record<string, { flag: string; city: string; corridor: string }> = {
+  jaipur_v1:    { flag: "🏯", city: "Jaipur",    corridor: "MI Road Corridor" },
+  delhi_v1:     { flag: "🏛️", city: "Delhi",     corridor: "Connaught Place" },
+  bengaluru_v1: { flag: "🌿", city: "Bengaluru", corridor: "Silk Board - ORR" },
+};
+
 function ScenarioCard({
   scenario,
 }: {
@@ -498,6 +504,23 @@ function ScenarioCard({
             <span className="font-mono text-[10px]" style={{ color: "#8DA5B5" }}>{scenario.scenario_id}</span>
             <span style={{ color: "#1B3445" }}>·</span>
             <span className="font-mono text-[10px]" style={{ color: "#00B8D9" }}>{scenario.network_id}</span>
+            {/* City flag + corridor badge */}
+            {NETWORK_CITY_META[scenario.network_id] && (
+              <span
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold"
+                style={{
+                  background: "rgba(0,184,217,0.1)",
+                  border: "1px solid rgba(0,184,217,0.25)",
+                  color: "#00B8D9",
+                }}
+              >
+                {NETWORK_CITY_META[scenario.network_id].flag}{" "}
+                {NETWORK_CITY_META[scenario.network_id].city}
+                <span style={{ color: "#8DA5B5", fontWeight: 400 }}>
+                  · {NETWORK_CITY_META[scenario.network_id].corridor}
+                </span>
+              </span>
+            )}
           </div>
         </div>
         <span
