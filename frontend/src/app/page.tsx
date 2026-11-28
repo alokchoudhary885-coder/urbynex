@@ -1,10 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import dynamic from "next/dynamic";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { TrafficOverviewPanel } from "@/components/panels/TrafficOverviewPanel";
 import { AIPanelRight } from "@/components/panels/AIPanelRight";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { useCityPersist } from "@/hooks/useCityPersist";
 
 // Dynamic import with SSR disabled to guarantee smooth WebGL MapLibre rendering
 const CityMap = dynamic(
@@ -42,7 +44,7 @@ const CITY_CENTERS: Record<string, [number, number]> = {
 };
 
 export default function CommandCenterPage() {
-  const [selectedCity, setSelectedCity] = useState("Jaipur");
+  const [selectedCity, setSelectedCity] = useCityPersist("Jaipur");
   const networkId = CITY_TO_NETWORK[selectedCity] ?? "jaipur_v1";
   const center    = CITY_CENTERS[selectedCity] ?? [75.7873, 26.9124];
 
@@ -72,18 +74,22 @@ export default function CommandCenterPage() {
 
         {/* ── Left Floating Intelligence Panel ─────────────────── */}
         <div
-          className="absolute left-3 top-3 z-10 max-h-[calc(100%-24px)] overflow-y-auto pointer-events-auto"
+          className="absolute left-3 top-3 z-10 max-h-[calc(100%-24px)] overflow-y-auto pointer-events-auto animate-fadeSlideLeft"
           style={{ width: "215px" }}
         >
-          <TrafficOverviewPanel />
+          <ErrorBoundary fallbackMessage="Traffic panel error — ensure backend is running.">
+            <TrafficOverviewPanel />
+          </ErrorBoundary>
         </div>
 
         {/* ── Right Floating Intelligence Panel ────────────────── */}
         <div
-          className="absolute right-3 top-3 z-10 max-h-[calc(100%-24px)] overflow-y-auto pointer-events-auto"
+          className="absolute right-3 top-3 z-10 max-h-[calc(100%-24px)] overflow-y-auto pointer-events-auto animate-fadeSlideRight"
           style={{ width: "215px" }}
         >
-          <AIPanelRight />
+          <ErrorBoundary fallbackMessage="AI panel error — ensure backend is running.">
+            <AIPanelRight />
+          </ErrorBoundary>
         </div>
 
         {/* ── Center Top Floating City Switcher HUD ────────────── */}
