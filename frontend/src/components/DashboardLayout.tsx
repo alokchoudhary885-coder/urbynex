@@ -43,9 +43,8 @@ export function DashboardLayout({
 
       {/* Main content area — offset by sidebar + topnav + bottom strip */}
       <div
-        className="absolute overflow-hidden"
+        className="absolute overflow-hidden left-0 md:left-[56px]"
         style={{
-          left: "56px",
           top: "48px",
           right: 0,
           bottom: "100px",
