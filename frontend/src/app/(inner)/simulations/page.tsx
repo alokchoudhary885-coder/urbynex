@@ -98,6 +98,7 @@ export default function SimulationsPage() {
   const [error, setError] = useState<string | null>(null);
   const [manualInput, setManualInput] = useState("");
   const [cityFilter, setCityFilter] = useState<string>("all");
+  const [countdown, setCountdown] = useState(4);
 
   // Fetch runs list and worker status
   const refreshData = useCallback(async () => {
@@ -133,6 +134,16 @@ export default function SimulationsPage() {
     }, 4000);
     return () => clearInterval(interval);
   }, [autoRefresh, refreshData]);
+
+  // Countdown timer for visual feedback
+  useEffect(() => {
+    if (!autoRefresh) { setCountdown(4); return; }
+    setCountdown(4);
+    const tick = setInterval(() => {
+      setCountdown((c) => (c <= 1 ? 4 : c - 1));
+    }, 1000);
+    return () => clearInterval(tick);
+  }, [autoRefresh]);
 
   // Load metrics when a run is selected
   async function selectRun(runId: string) {
@@ -200,6 +211,22 @@ export default function SimulationsPage() {
             />
             {autoRefresh ? "Live Polling ON" : "Polling Paused"}
           </button>
+          {/* Countdown badge */}
+          {autoRefresh && (
+            <span
+              className="px-2 py-1 rounded text-[10px] font-mono font-bold"
+              style={{
+                background: "rgba(0,184,217,0.1)",
+                border: "1px solid rgba(0,184,217,0.25)",
+                color: "#00B8D9",
+                minWidth: "52px",
+                textAlign: "center",
+              }}
+              title="Next auto-refresh in"
+            >
+              ⏱ {countdown}s
+            </span>
+          )}
           <button
             onClick={() => refreshData()}
             className="px-3 py-1.5 text-xs font-mono rounded transition-colors"
