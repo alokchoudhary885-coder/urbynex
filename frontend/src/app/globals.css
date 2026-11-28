@@ -80,3 +80,31 @@ body {
 }
 .bar-animate { transform-origin: bottom; animation: bar-grow 0.6s ease-out forwards; }
 
+/* ── Panel entrance animations ───────────────────────────────────── */
+@keyframes fadeSlideLeft {
+  from { opacity: 0; transform: translateX(-18px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes fadeSlideRight {
+  from { opacity: 0; transform: translateX(18px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.animate-fadeSlideLeft  { animation: fadeSlideLeft  0.55s cubic-bezier(0.22,1,0.36,1) both; }
+.animate-fadeSlideRight { animation: fadeSlideRight 0.55s cubic-bezier(0.22,1,0.36,1) both; }
+.animate-fadeSlideUp    { animation: fadeSlideUp    0.5s  cubic-bezier(0.22,1,0.36,1) both; }
+.animate-fadeIn         { animation: fadeIn         0.4s  ease both; }
+
+/* Panel entrance delay helpers */
+.anim-delay-100 { animation-delay: 100ms; }
+.anim-delay-200 { animation-delay: 200ms; }
+.anim-delay-300 { animation-delay: 300ms; }
+.anim-delay-400 { animation-delay: 400ms; }
+
