@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import dynamic from "next/dynamic";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { TrafficOverviewPanel } from "@/components/panels/TrafficOverviewPanel";
@@ -45,6 +45,7 @@ const CITY_CENTERS: Record<string, [number, number]> = {
 
 export default function CommandCenterPage() {
   const [selectedCity, setSelectedCity] = useCityPersist("Jaipur");
+  const [mobilePanelsOpen, setMobilePanelsOpen] = useState(false);
   const networkId = CITY_TO_NETWORK[selectedCity] ?? "jaipur_v1";
   const center    = CITY_CENTERS[selectedCity] ?? [75.7873, 26.9124];
 
@@ -72,29 +73,61 @@ export default function CommandCenterPage() {
           />
         </div>
 
-        {/* ── Left Floating Intelligence Panel ─────────────────── */}
+        {/* ── Left Floating Intelligence Panel (Desktop) ───────── */}
         <div
-          className="absolute left-3 top-3 z-10 max-h-[calc(100%-24px)] overflow-y-auto pointer-events-auto animate-fadeSlideLeft"
+          className="hidden md:block absolute left-3 top-3 z-10 max-h-[calc(100%-24px)] overflow-y-auto pointer-events-auto animate-fadeSlideLeft"
           style={{ width: "215px" }}
         >
           <ErrorBoundary fallbackMessage="Traffic panel error — ensure backend is running.">
-            <TrafficOverviewPanel />
+            <TrafficOverviewPanel networkId={networkId} />
           </ErrorBoundary>
         </div>
 
-        {/* ── Right Floating Intelligence Panel ────────────────── */}
+        {/* ── Right Floating Intelligence Panel (Desktop) ──────── */}
         <div
-          className="absolute right-3 top-3 z-10 max-h-[calc(100%-24px)] overflow-y-auto pointer-events-auto animate-fadeSlideRight"
+          className="hidden md:block absolute right-3 top-3 z-10 max-h-[calc(100%-24px)] overflow-y-auto pointer-events-auto animate-fadeSlideRight"
           style={{ width: "215px" }}
         >
           <ErrorBoundary fallbackMessage="AI panel error — ensure backend is running.">
-            <AIPanelRight />
+            <AIPanelRight networkId={networkId} />
           </ErrorBoundary>
         </div>
 
+        {/* ── Mobile Telemetry Drawer Button & Stacked Panels ───── */}
+        <button
+          onClick={() => setMobilePanelsOpen((prev) => !prev)}
+          className="md:hidden fixed right-3 bottom-[112px] z-20 px-2.5 py-1.5 rounded text-[10px] font-bold tracking-wide"
+          style={{
+            background: mobilePanelsOpen ? "rgba(0,184,217,0.25)" : "rgba(6,17,28,0.92)",
+            border: "1px solid #00B8D9",
+            color: "#00B8D9",
+            backdropFilter: "blur(6px)",
+          }}
+        >
+          {mobilePanelsOpen ? "✕ Close Panels" : "📊 Telemetry Panels"}
+        </button>
+
+        {mobilePanelsOpen && (
+          <div
+            className="md:hidden absolute inset-x-3 top-14 bottom-12 z-20 overflow-y-auto flex flex-col items-center gap-3 p-3 rounded-lg"
+            style={{
+              background: "rgba(6,17,28,0.92)",
+              border: "1px solid rgba(0,184,217,0.35)",
+              backdropFilter: "blur(8px)",
+            }}
+          >
+            <ErrorBoundary fallbackMessage="Traffic panel error — ensure backend is running.">
+              <TrafficOverviewPanel networkId={networkId} />
+            </ErrorBoundary>
+            <ErrorBoundary fallbackMessage="AI panel error — ensure backend is running.">
+              <AIPanelRight networkId={networkId} />
+            </ErrorBoundary>
+          </div>
+        )}
+
         {/* ── Center Top Floating City Switcher HUD ────────────── */}
         <div
-          className="absolute top-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 px-3 py-1.5 rounded"
+          className="hidden sm:flex absolute top-3 left-1/2 -translate-x-1/2 z-10 items-center gap-2 px-3 py-1.5 rounded"
           style={{
             background: "rgba(6,17,28,0.92)",
             border: "1px solid rgba(0,184,217,0.4)",
@@ -103,11 +136,11 @@ export default function CommandCenterPage() {
           }}
         >
           <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: "#36C6A0", boxShadow: "0 0 8px #36C6A0" }} />
-          <span className="text-xs font-black tracking-wide" style={{ color: "#EAF3F8" }}>
+          <span className="text-xs font-black tracking-wide whitespace-nowrap" style={{ color: "#EAF3F8" }}>
             {selectedCity.toUpperCase()} 3D DIGITAL TWIN
           </span>
           <span
-            className="text-[8px] font-mono font-bold px-1.5 py-0.5 rounded"
+            className="hidden lg:inline text-[8px] font-mono font-bold px-1.5 py-0.5 rounded whitespace-nowrap"
             style={{ background: "rgba(0,184,217,0.18)", color: "#00B8D9", border: "1px solid rgba(0,184,217,0.3)" }}
           >
             v1.0 · OPERATIONAL
