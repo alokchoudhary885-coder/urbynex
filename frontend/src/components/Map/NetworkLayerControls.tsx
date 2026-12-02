@@ -14,6 +14,7 @@ import React from "react";
 import type { ColorMode, SelectedEdge } from "./CityMap";
 
 interface NetworkLayerControlsProps {
+  cityId?: string;
   colorMode: ColorMode;
   onColorModeChange: (mode: ColorMode) => void;
   selectedEdges: SelectedEdge[];
@@ -21,20 +22,39 @@ interface NetworkLayerControlsProps {
   onQuickZoom?: (name: string, coords: [number, number], zoom: number) => void;
 }
 
-const QUICK_LOCATIONS: { name: string; coords: [number, number]; zoom: number; desc: string }[] = [
-  { name: "Jaipur Center", coords: [75.7873, 26.9124], zoom: 13, desc: "City wide view" },
-  { name: "MI Road Corridor", coords: [75.8055, 26.9189], zoom: 15, desc: "Commercial artery" },
-  { name: "JLN Marg", coords: [75.8142, 26.8920], zoom: 14.5, desc: "North-South transit" },
-  { name: "Amer Road", coords: [75.8344, 26.9421], zoom: 14.5, desc: "Historic corridor" },
-];
+const CITY_QUICK_LOCATIONS: Record<
+  string,
+  { name: string; coords: [number, number]; zoom: number; desc: string }[]
+> = {
+  jaipur: [
+    { name: "Jaipur Center", coords: [75.7873, 26.9124], zoom: 13.5, desc: "City wide view" },
+    { name: "MI Road Corridor", coords: [75.8055, 26.9189], zoom: 15, desc: "Commercial artery" },
+    { name: "JLN Marg", coords: [75.8142, 26.8920], zoom: 14.5, desc: "North-South transit" },
+    { name: "Amer Road", coords: [75.8344, 26.9421], zoom: 14.5, desc: "Historic corridor" },
+  ],
+  delhi: [
+    { name: "Connaught Place", coords: [77.2190, 28.6315], zoom: 14.5, desc: "Central Business District" },
+    { name: "Janpath Axis", coords: [77.2185, 28.6225], zoom: 15, desc: "Retail & Metro corridor" },
+    { name: "Barakhamba Towers", coords: [77.2280, 28.6290], zoom: 15, desc: "Financial hub" },
+    { name: "India Gate Circle", coords: [77.2295, 28.6129], zoom: 14.5, desc: "Ceremonial junction" },
+  ],
+  bengaluru: [
+    { name: "Silk Board Hub", coords: [77.6230, 12.9172], zoom: 15, desc: "Major interchange" },
+    { name: "Outer Ring Road", coords: [77.6350, 12.9230], zoom: 14.5, desc: "Tech IT corridor" },
+    { name: "Bellandur Ecospace", coords: [77.6320, 12.9280], zoom: 15, desc: "IT park bottleneck" },
+    { name: "Electronic City Flyover", coords: [77.6190, 12.9090], zoom: 14.5, desc: "Express elevated axis" },
+  ],
+};
 
 export function NetworkLayerControls({
+  cityId = "jaipur",
   colorMode,
   onColorModeChange,
   selectedEdges,
   onClearSelection,
   onQuickZoom,
 }: NetworkLayerControlsProps) {
+  const quickLocations = CITY_QUICK_LOCATIONS[cityId] ?? CITY_QUICK_LOCATIONS.jaipur;
   return (
     <div
       className="p-4 rounded-lg space-y-4"
@@ -156,7 +176,7 @@ export function NetworkLayerControls({
           Major Corridors Focus
         </h3>
         <div className="grid grid-cols-2 gap-2">
-          {QUICK_LOCATIONS.map((loc) => (
+          {quickLocations.map((loc) => (
             <button
               key={loc.name}
               onClick={() => onQuickZoom?.(loc.name, loc.coords, loc.zoom)}
