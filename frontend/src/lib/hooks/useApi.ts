@@ -21,7 +21,10 @@ interface FetchState<T> {
   refetch: () => void;
 }
 
-function useFetch<T>(fetcher: () => Promise<T>): FetchState<T> {
+function useFetch<T>(
+  fetcher: () => Promise<T>,
+  deps: readonly unknown[] = [],
+): FetchState<T> {
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -56,7 +59,7 @@ function useFetch<T>(fetcher: () => Promise<T>): FetchState<T> {
       cancelled = true;
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tick]);
+  }, [tick, ...deps]);
 
   const refetch = useCallback(() => setTick((t) => t + 1), []);
   return { data, loading, error, refetch };
@@ -71,11 +74,11 @@ export function useCities() {
 }
 
 export function useCityNetworks(cityId?: string) {
-  return useFetch(() => api.getCityNetworks(cityId));
+  return useFetch(() => api.getCityNetworks(cityId), [cityId]);
 }
 
 export function useScenarios(cityId?: string, token?: string) {
-  return useFetch(() => api.listScenarios(cityId, token));
+  return useFetch(() => api.listScenarios(cityId, token), [cityId, token]);
 }
 
 export function useSimulationStatus(runId: string | null, token?: string) {
