@@ -105,22 +105,38 @@ const post = <T>(path: string, body: unknown, token?: string) =>
 export const api = {
   // ── Cities & Networks ────────────────────────────────────────────────────
 
-  getCities: (): Promise<{ cities: City[]; total: number }> =>
+  getCities: (): Promise<{ cities: City[]; total?: number }> =>
     get("/cities"),
 
-  getCityNetworks: (
+  getCityNetworks: async (
     cityId?: string,
-  ): Promise<{ networks: CityNetwork[]; total: number }> =>
-    get(cityId ? `/networks?city_id=${cityId}` : "/networks"),
+  ): Promise<{ networks: CityNetwork[]; total: number }> => {
+    if (cityId) {
+      const res = await get<{ networks: CityNetwork[] }>(`/cities/${cityId}/networks`);
+      const networks = res.networks ?? [];
+      return { networks, total: networks.length };
+    }
+    const citiesRes = await get<{ cities: City[] }>("/cities");
+    const perCity = await Promise.all(
+      (citiesRes.cities ?? []).map((c) =>
+        get<{ networks: CityNetwork[] }>(`/cities/${c.city_id}/networks`).catch(() => ({
+          networks: [] as CityNetwork[],
+        })),
+      ),
+    );
+    const networks = perCity.flatMap((p) => p.networks ?? []);
+    return { networks, total: networks.length };
+  },
 
   getNetworkGeoJSON: (networkId: string): Promise<object> =>
     get(`/networks/${networkId}/geojson`),
 
   getNetworkEdges: (
+    cityId: string,
     networkId: string,
     limit = 500,
-  ): Promise<{ features: object[]; total: number }> =>
-    get(`/networks/${networkId}/edges?limit=${limit}`),
+  ): Promise<{ edges: object[]; total: number }> =>
+    get(`/cities/${cityId}/networks/${networkId}/edges?limit=${limit}`),
 
   // ── Scenarios ────────────────────────────────────────────────────────────
 
@@ -212,6 +228,11 @@ export const api = {
     post("/ai/chat", req),
 
   copilotTools: (): Promise<CopilotToolsResponse> => get("/ai/tools"),
+
+  copilotAudit: (
+    limit = 20,
+  ): Promise<{ entries: import("./types").CopilotAuditEntry[]; total: number }> =>
+    get(`/ai/audit?limit=${limit}`),
 
   // ── Health ────────────────────────────────────────────────────────────────
 
