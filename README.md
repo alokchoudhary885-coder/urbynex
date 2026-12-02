@@ -106,7 +106,7 @@ urbynex/
 │   ├── ai/                 # RAG DocumentProcessor, HybridVectorStore, ToolRegistry, CopilotEngine
 │   ├── api/                # FastAPI application, routers (cities, scenarios, simulations, copilot, data)
 │   ├── auth/               # JWT authentication, password hashing, and user dependencies
-│   ├── data/               # OSM road networks (Jaipur, Delhi), adapters, planning documents
+│   ├── data/               # OSM road networks (Jaipur, Delhi, Bengaluru), adapters, planning documents
 │   ├── db/                 # SQLite repository with WAL mode and schema migrations
 │   ├── simulation/         # GraphEngine, Webster signal timing, BPR curves, NetworkLoader
 │   ├── worker/             # Celery application, task queues, and async dispatch
@@ -115,9 +115,10 @@ urbynex/
 │   └── requirements.txt    # Python dependencies
 ├── frontend/
 │   ├── src/
-│   │   ├── app/            # Next.js 15 App Router pages (/, /cities, /scenarios, /simulations, /compare, /data, /ai)
-│   │   ├── components/     # UI components (NavBar, CityMap, ScenarioBuilder, MetricsDisplay)
-│   │   └── lib/api/        # Typed API client and TypeScript schema interfaces
+│   │   ├── app/            # Next.js 15 App Router (/, /cities, /scenarios, /simulations, /compare, /data, /ai)
+│   │   ├── components/     # Command Center UI (TopNav, Sidebar, CityMap, Telemetry Panels, BottomAnalytics)
+│   │   ├── hooks/          # Client persistence hooks (useCityPersist)
+│   │   └── lib/api/        # Typed API client, React hooks, and FastAPI-aligned schemas
 │   ├── Dockerfile          # Node.js production container
 │   └── package.json        # Frontend dependencies
 ├── docs/                   # Engineering specifications, architectural decisions, and API contracts
@@ -125,6 +126,37 @@ urbynex/
 ├── docker-compose.yml      # Multi-container orchestration (Redis, Backend, Celery, Frontend)
 └── .env.example            # Environment configuration template
 ```
+
+---
+
+## 🖥️ Command Center 3D UI Modules
+
+- **Command Center Dashboard (`/`):** Full-bleed MapLibre GL 3D viewport with Esri World Imagery / OSM Streets / Night layers, procedural 3D building extrusions, landmark fly-to controls, dynamic traffic heatmap, floating Traffic & AI intelligence panels, and 7-card bottom telemetry strip.
+- **City Digital Twin Explorer (`/cities`):** Multi-city GIS explorer (`jaipur_v1`, `delhi_v1`, `bengaluru_v1`) with road hierarchy / speed limit / capacity color modes, corridor quick-zoom focus, and interactive edge targeting for road closure scenarios.
+- **Scenario Engineering Studio (`/scenarios`):** Configure baseline, demand fluctuation, road closure, or incident bottleneck scenarios and run single-seed deterministic or 5-seed Monte Carlo batches with 95% confidence intervals.
+- **Simulation Monitor (`/simulations`):** Live auto-polling execution queue with refresh countdown, worker/broker status telemetry, BPR & Webster convergence inspection, and link-level congestion metrics.
+- **Scenario Comparison Studio (`/compare`):** Side-by-side baseline vs. intervention comparison computing net deltas, improvement classifications, and executive summary verdicts.
+- **Data Ingestion & Governance (`/data`):** CSV/JSON historical telemetry upload with automated completeness/outlier auditing, diurnal flow factor calibration, and transparent `credentials_missing` live provider checks.
+- **Grounded AI Copilot (`/ai`):** Hybrid BM25 + vector RAG chat backed by *Jaipur CMP 2025*, *Delhi MPD 2041*, and *Bengaluru CMP 2035*, with citation badges and read-only tool execution audit logs.
+
+---
+
+## 🔌 REST API Reference
+
+All endpoints are mounted under both `/api` and `/api/v1`:
+
+| Category | Method & Path | Description |
+|----------|---------------|-------------|
+| Health & Root | `GET /` · `GET /api/health` | Service status, health probe, and metadata |
+| Cities & Networks | `GET /api/cities` · `GET /api/cities/{city_id}/networks` | Registered cities and validated OSM road networks |
+| Network GIS | `GET /api/networks/{network_id}/geojson` · `GET /api/cities/{city_id}/networks/{network_id}/edges` | Network GeoJSON layer and paginated edge properties |
+| Scenarios | `POST /api/scenarios` · `GET /api/scenarios` · `GET /api/scenarios/{scenario_id}` | Create and list reproducible simulation scenarios |
+| Simulations | `POST /api/simulations/run` · `GET /api/simulations` · `GET /api/simulations/{run_id}` | Execute simulations and poll execution status |
+| Metrics & Monte Carlo | `GET /api/simulations/{run_id}/metrics` · `POST /api/simulations/monte-carlo` | Retrieve edge/network metrics or run multi-seed CI batches |
+| Comparison & Worker | `POST /api/compare` · `GET /api/worker/status` | Side-by-side run comparison and Celery/Redis status |
+| Data Ingestion | `GET /api/data/live/status` · `POST /api/data/historical/upload` | Provider credential health and CSV/JSON quality auditing |
+| AI Copilot | `POST /api/ai/chat` · `GET /api/ai/tools` · `GET /api/ai/audit` | Citation-grounded RAG queries and tool audit trail |
+| Authentication | `POST /api/auth/register` · `POST /api/auth/login` · `GET /api/auth/me` | JWT authentication and user profile retrieval |
 
 ---
 
