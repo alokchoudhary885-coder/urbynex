@@ -11,6 +11,7 @@
 
 import { useState, useRef, useEffect, FormEvent } from "react";
 import { api } from "@/lib/api/client";
+import { useCityPersist } from "@/hooks/useCityPersist";
 import type { CopilotChatResponse, CopilotAuditEntry } from "@/lib/api/types";
 
 // ── Message shape for local chat history ────────────────────────────────────
@@ -67,20 +68,6 @@ function ToolBadge({ tool }: { tool: string }) {
   );
 }
 
-function ConfidenceBar({ value }: { value: number }) {
-  const pct = Math.round(value * 100);
-  const color = pct >= 75 ? "#36C6A0" : pct >= 40 ? "#F5A623" : "#EF5350";
-  return (
-    <div className="flex items-center gap-2 text-[10px] font-mono" style={{ color: "#8DA5B5" }}>
-      <span>Confidence</span>
-      <div className="w-16 h-1.5 rounded-full overflow-hidden" style={{ background: "#06111C" }}>
-        <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: color }} />
-      </div>
-      <span className="font-semibold text-white">{pct}%</span>
-    </div>
-  );
-}
-
 // ── Audit Log Panel ──────────────────────────────────────────────────────────
 
 function AuditPanel({ entries }: { entries: CopilotAuditEntry[] }) {
@@ -104,8 +91,8 @@ function AuditPanel({ entries }: { entries: CopilotAuditEntry[] }) {
             <div key={i} className="flex flex-col gap-0.5">
               <div className="flex items-center gap-2">
                 <span style={{ color: "#00B8D9" }}>⚙ {e.tool_name}</span>
-                <span style={{ color: e.approved ? "#36C6A0" : "#EF5350" }}>
-                  {e.approved ? "✓ approved" : "✗ blocked"}
+                <span style={{ color: e.authorized ? "#36C6A0" : "#EF5350" }}>
+                  {e.authorized ? `✓ ${e.status}` : "✗ blocked"}
                 </span>
                 <span style={{ color: "#8DA5B5" }}>{e.timestamp}</span>
               </div>
@@ -126,6 +113,9 @@ function AuditPanel({ entries }: { entries: CopilotAuditEntry[] }) {
 
 function AssistantBubble({ msg }: { msg: ChatMessage }) {
   const r = msg.response;
+  const tools = r?.tools_executed ?? [];
+  const citations = r?.citations ?? [];
+  const contexts = r?.retrieved_contexts ?? [];
   return (
     <div className="flex flex-col gap-1.5">
       <div
@@ -139,35 +129,39 @@ function AssistantBubble({ msg }: { msg: ChatMessage }) {
 
         {r && (
           <div className="mt-3 space-y-2 pt-2.5" style={{ borderTop: "1px solid #1B3445" }}>
-            {/* Data label + confidence */}
+            {/* Data label + retrieved evidence count */}
             <div className="flex flex-wrap items-center gap-2">
               <DataLabelBadge label={r.data_label} />
-              <ConfidenceBar value={r.confidence} />
+              {contexts.length > 0 && (
+                <span
+                  className="text-[10px] font-mono px-2 py-0.5 rounded"
+                  style={{ background: "#06111C", border: "1px solid #1B3445", color: "#8DA5B5" }}
+                >
+                  {contexts.length} retrieved passage{contexts.length === 1 ? "" : "s"}
+                </span>
+              )}
             </div>
 
             {/* Citations */}
-            {r.citations.length > 0 && (
+            {citations.length > 0 && (
               <div className="flex flex-col gap-1">
                 <span className="text-[10px] font-mono uppercase" style={{ color: "#8DA5B5" }}>Sources &amp; Master Plans</span>
                 <div className="flex flex-wrap gap-1">
-                  {r.citations.map((c, i) => (
+                  {citations.map((c, i) => (
                     <CitationBadge key={i} cite={c} idx={i} />
                   ))}
                 </div>
               </div>
             )}
 
-            {/* Tools used */}
-            {r.tools_used.length > 0 && (
+            {/* Tools executed */}
+            {tools.length > 0 && (
               <div className="flex flex-wrap gap-1">
-                {r.tools_used.map((t) => (
+                {tools.map((t) => (
                   <ToolBadge key={t} tool={t} />
                 ))}
               </div>
             )}
-
-            {/* Audit log */}
-            {r.audit_log && <AuditPanel entries={r.audit_log} />}
           </div>
         )}
       </div>
@@ -200,12 +194,19 @@ const CITIES = [
 // ── Main Page ────────────────────────────────────────────────────────────────
 
 export default function AICopilotPage() {
+  const [selectedCity, setSelectedCity] = useCityPersist("Jaipur");
+  const cityId = selectedCity.toLowerCase();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
-  const [cityId, setCityId] = useState("jaipur");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [auditEntries, setAuditEntries] = useState<CopilotAuditEntry[]>([]);
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  const handleCitySelect = (id: string) => {
+    const match = CITIES.find((c) => c.id === id);
+    setSelectedCity(match ? match.name : "Jaipur");
+  };
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -238,6 +239,15 @@ export default function AICopilotPage() {
         timestamp: new Date(),
       };
       setMessages((prev) => [...prev, assistantMsg]);
+      // Refresh real tool audit trail when tools were executed
+      if (res.tools_executed?.length > 0) {
+        api
+          .copilotAudit(10)
+          .then((aud) => {
+            if (Array.isArray(aud?.entries)) setAuditEntries(aud.entries);
+          })
+          .catch(() => {});
+      }
     } catch (err: unknown) {
       const msg =
         err instanceof Error ? err.message : "Failed to reach AI Copilot";
@@ -277,7 +287,7 @@ export default function AICopilotPage() {
           <span className="text-[10px] font-mono uppercase" style={{ color: "#8DA5B5" }}>City Context:</span>
           <select
             value={cityId}
-            onChange={(e) => setCityId(e.target.value)}
+            onChange={(e) => handleCitySelect(e.target.value)}
             className="rounded px-2.5 py-1 text-xs font-mono outline-none"
             style={{ background: "#0B1D2B", border: "1px solid #1B3445", color: "#00B8D9" }}
           >
@@ -372,6 +382,8 @@ export default function AICopilotPage() {
             </div>
           </div>
         )}
+
+        {auditEntries.length > 0 && <AuditPanel entries={auditEntries} />}
 
         <div ref={bottomRef} />
       </div>

@@ -23,16 +23,25 @@ export default function ComparePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch recent runs for quick selection
+  // Fetch recent runs for quick selection + honor ?baseline=...&target=... query params
   useEffect(() => {
+    const params =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search)
+        : null;
+    const qpBase = params?.get("baseline");
+    const qpTarget = params?.get("target");
+    if (qpBase) setBaseId(qpBase);
+    if (qpTarget) setTargetId(qpTarget);
+
     api
       .listSimulations(20)
       .then((res) => {
         setRecentRuns(res.runs);
         if (res.runs.length >= 2) {
-          // Default baseline to second run and target to most recent run
-          setBaseId((prev) => prev || res.runs[1].run_id);
-          setTargetId((prev) => prev || res.runs[0].run_id);
+          // Default baseline to second run and target to most recent run unless query params set
+          setBaseId((prev) => prev || qpBase || res.runs[1].run_id);
+          setTargetId((prev) => prev || qpTarget || res.runs[0].run_id);
         }
       })
       .catch((e) => console.error("Could not fetch runs for picker:", e));
@@ -222,8 +231,10 @@ export default function ComparePage() {
 // ── Comparison Results Display ───────────────────────────────────────────────
 
 function ComparisonResultDisplay({ result }: { result: ComparisonResult }) {
-  const improvedCount = result.metric_diffs.filter((m) => m.improved).length;
-  const totalCount = result.metric_diffs.length;
+  const metricList = result.metrics ?? [];
+  const warnings = result.compatibility_warnings ?? [];
+  const improvedCount = metricList.filter((m) => m.direction === "improved").length;
+  const totalCount = metricList.length;
 
   return (
     <div className="space-y-5">
@@ -263,12 +274,12 @@ function ComparisonResultDisplay({ result }: { result: ComparisonResult }) {
           className="text-xs leading-relaxed p-3.5 rounded font-mono"
           style={{ background: "rgba(6,17,28,0.7)", border: "1px solid #1B3445", color: "#EAF3F8" }}
         >
-          {result.summary}
+          {result.summary_verdict}
         </p>
 
-        {result.warnings.length > 0 && (
+        {warnings.length > 0 && (
           <div className="space-y-1">
-            {result.warnings.map((w, i) => (
+            {warnings.map((w, i) => (
               <p key={i} className="text-xs flex items-center gap-1.5" style={{ color: "#F5A623" }}>
                 <span>⚠</span> {w}
               </p>
@@ -281,8 +292,33 @@ function ComparisonResultDisplay({ result }: { result: ComparisonResult }) {
       <div className="space-y-3">
         <h3 className="text-xs font-bold uppercase tracking-wider text-white">Metric-by-Metric Breakdown</h3>
         <div className="grid sm:grid-cols-2 gap-3">
-          {result.metric_diffs.map((diff) => {
-            const isPositive = diff.percent_change >= 0;
+          {metricList.map((diff) => {
+            const isImproved = diff.direction === "improved";
+            const isDeteriorated = diff.direction === "deteriorated";
+            const badgeColor = isImproved
+              ? "#36C6A0"
+              : isDeteriorated
+              ? "#EF5350"
+              : "#8DA5B5";
+            const badgeBg = isImproved
+              ? "rgba(54,198,160,0.12)"
+              : isDeteriorated
+              ? "rgba(239,83,80,0.12)"
+              : "rgba(141,165,181,0.12)";
+            const badgeBorder = isImproved
+              ? "rgba(54,198,160,0.3)"
+              : isDeteriorated
+              ? "rgba(239,83,80,0.3)"
+              : "rgba(141,165,181,0.3)";
+            const badgeText = isImproved
+              ? "✓ Improved"
+              : isDeteriorated
+              ? "✗ Degraded"
+              : diff.direction === "unchanged"
+              ? "— Unchanged"
+              : "• Neutral";
+            const pct = diff.percent_diff;
+            const isPositive = (pct ?? 0) >= 0;
 
             return (
               <div
@@ -291,21 +327,27 @@ function ComparisonResultDisplay({ result }: { result: ComparisonResult }) {
                 style={{ background: "#0B1D2B", border: "1px solid #1B3445" }}
               >
                 <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold text-white capitalize">
-                      {diff.metric_name.replace(/_/g, " ")}
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-xs font-semibold text-white">
+                      {diff.display_name || diff.metric_name.replace(/_/g, " ")}
                     </span>
                     <span
                       className="px-2 py-0.5 rounded text-[10px] font-mono font-bold"
                       style={{
-                        background: diff.improved ? "rgba(54,198,160,0.12)" : "rgba(239,83,80,0.12)",
-                        color: diff.improved ? "#36C6A0" : "#EF5350",
-                        border: `1px solid ${diff.improved ? "rgba(54,198,160,0.3)" : "rgba(239,83,80,0.3)"}`,
+                        background: badgeBg,
+                        color: badgeColor,
+                        border: `1px solid ${badgeBorder}`,
                       }}
                     >
-                      {diff.improved ? "✓ Improved" : "✗ Degraded"}
+                      {badgeText}
                     </span>
                   </div>
+
+                  {diff.interpretation && (
+                    <p className="text-[11px] mb-2 leading-snug" style={{ color: "#8DA5B5" }}>
+                      {diff.interpretation}
+                    </p>
+                  )}
 
                   <div className="grid grid-cols-2 gap-2 text-xs font-mono my-2.5">
                     <div className="p-2 rounded" style={{ background: "rgba(6,17,28,0.7)", border: "1px solid #1B3445" }}>
@@ -333,15 +375,16 @@ function ComparisonResultDisplay({ result }: { result: ComparisonResult }) {
                 {/* Percentage delta bar */}
                 <div className="pt-2 flex items-center justify-between text-xs font-mono" style={{ borderTop: "1px solid #1B3445" }}>
                   <span style={{ color: "#8DA5B5" }}>
-                    Net Delta: {diff.absolute_change > 0 ? "+" : ""}
-                    {diff.absolute_change.toFixed(1)} {diff.unit}
+                    Net Delta: {diff.absolute_diff > 0 ? "+" : ""}
+                    {diff.absolute_diff.toFixed(1)} {diff.unit}
                   </span>
                   <span
                     className="font-bold text-xs"
-                    style={{ color: diff.improved ? "#36C6A0" : "#EF5350" }}
+                    style={{ color: badgeColor }}
                   >
-                    {isPositive ? "+" : ""}
-                    {diff.percent_change.toFixed(1)}%
+                    {pct !== null && pct !== undefined
+                      ? `${isPositive ? "+" : ""}${pct.toFixed(1)}%`
+                      : "N/A"}
                   </span>
                 </div>
               </div>

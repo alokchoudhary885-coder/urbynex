@@ -381,7 +381,8 @@ export default function DataManagementPage() {
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h3 className="text-sm font-bold text-white">
-                    {net.city_name} — {net.corridor}
+                    {(net.city_name ?? net.city_id).toUpperCase()} —{" "}
+                    {net.corridor ?? net.description ?? "OSM Road Network"}
                   </h3>
                   <span className="text-[11px] font-mono" style={{ color: "#00B8D9" }}>
                     ID: {net.network_id}

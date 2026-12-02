@@ -19,8 +19,9 @@ export interface City {
 export interface CityNetwork {
   network_id: string;
   city_id: string;
-  city_name: string;
-  corridor: string;
+  city_name?: string;
+  corridor?: string;
+  description?: string;
   version: string;
   node_count: number;
   edge_count: number;
@@ -177,21 +178,23 @@ export interface CompareRequest {
 
 export interface MetricDiff {
   metric_name: string;
+  display_name: string;
+  unit: string;
   baseline_value: number;
   target_value: number;
-  absolute_change: number;
-  percent_change: number;
-  improved: boolean;
-  unit: string;
+  absolute_diff: number;
+  percent_diff: number | null;
+  direction: "improved" | "deteriorated" | "unchanged" | "neutral" | string;
+  interpretation: string;
 }
 
 export interface ComparisonResult {
   baseline_run_id: string;
   target_run_id: string;
   compatible: boolean;
-  metric_diffs: MetricDiff[];
-  warnings: string[];
-  summary: string;
+  compatibility_warnings: string[];
+  metrics: MetricDiff[];
+  summary_verdict: string;
 }
 
 // ── Auth ──────────────────────────────────────────────────────────────────────
@@ -240,25 +243,25 @@ export interface WorkerStatus {
 export interface CopilotChatRequest {
   query: string;
   city_id?: string;
-  max_results?: number;
+  session_id?: string;
 }
 
 export interface CopilotAuditEntry {
-  tool_name: string;
-  approved: boolean;
   timestamp: string;
-  result_summary?: string;
+  user_id: string;
+  tool_name: string;
+  arguments: Record<string, unknown>;
+  authorized: boolean;
+  status: string;
+  result_summary: string;
 }
 
 export interface CopilotChatResponse {
-  query: string;
   answer: string;
   citations: string[];
   data_label: "CITED_DOCUMENT" | "SIMULATED" | "UNCERTAIN" | "INSUFFICIENT_EVIDENCE" | string;
-  tools_used: string[];
-  confidence: number;
-  audit_log?: CopilotAuditEntry[];
-  processing_time_ms?: number;
+  tools_executed: string[];
+  retrieved_contexts?: Record<string, unknown>[] | null;
 }
 
 export interface CopilotTool {
