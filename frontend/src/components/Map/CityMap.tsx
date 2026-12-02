@@ -34,6 +34,7 @@ interface CityMapProps {
   onEdgeDeselect?: (edgeId: string) => void;
   heightClass?: string;
   show3DBuildings?: boolean;
+  flyToTarget?: { coords: [number, number]; zoom?: number; nonce?: number } | null;
 }
 
 // ── 1. High-Resolution Esri World Imagery (No API key needed, zero watermark) ──
@@ -222,6 +223,7 @@ export function CityMap({
   onEdgeDeselect,
   heightClass = "h-[650px]",
   show3DBuildings = true,
+  flyToTarget = null,
 }: CityMapProps) {
   const mapContainer = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -346,16 +348,22 @@ export function CityMap({
   }, []);
 
   // Smooth cinematic camera fly-to a landmark
-  const flyToLandmark = useCallback((coords: [number, number]) => {
+  const flyToLandmark = useCallback((coords: [number, number], zoom = 15.5) => {
     if (!mapRef.current) return;
     mapRef.current.flyTo({
       center: coords,
-      zoom: 15.5,
+      zoom,
       pitch: 58,
       bearing: -20,
       duration: 2200,
     });
   }, []);
+
+  // Respond to external corridor quick-zoom requests (e.g. NetworkLayerControls)
+  useEffect(() => {
+    if (!flyToTarget || !mapRef.current) return;
+    flyToLandmark(flyToTarget.coords, flyToTarget.zoom ?? 15);
+  }, [flyToTarget, flyToLandmark]);
 
   // Switch basemap style
   const handleBasemapChange = (mode: BasemapMode) => {
