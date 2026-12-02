@@ -13,6 +13,7 @@ import React, { useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCities, useCityNetworks } from "@/lib/hooks/useApi";
+import { useCityPersist } from "@/hooks/useCityPersist";
 import type { ColorMode, SelectedEdge } from "@/components/Map/CityMap";
 import { NetworkLayerControls } from "@/components/Map/NetworkLayerControls";
 
@@ -37,11 +38,22 @@ const CityMap = dynamic(
 
 export default function CitiesPage() {
   const { data: citiesData, loading: citiesLoading, error: citiesError } = useCities();
-  const [selectedCityId, setSelectedCityId] = useState<string>("jaipur");
+  const [selectedCityName, setSelectedCityName] = useCityPersist("Jaipur");
+  const selectedCityId = selectedCityName.toLowerCase();
   const { data: networksData } = useCityNetworks(selectedCityId);
 
   const [colorMode, setColorMode] = useState<ColorMode>("highway");
   const [selectedEdges, setSelectedEdges] = useState<SelectedEdge[]>([]);
+  const [flyToTarget, setFlyToTarget] = useState<{
+    coords: [number, number];
+    zoom?: number;
+    nonce: number;
+  } | null>(null);
+
+  const setSelectedCityId = (id: string) => {
+    const match = citiesData?.cities.find((c) => c.city_id === id);
+    setSelectedCityName(match?.name ?? id.charAt(0).toUpperCase() + id.slice(1));
+  };
 
   const activeNetwork = networksData?.networks?.[0] || null;
 
@@ -212,10 +224,14 @@ export default function CitiesPage() {
 
           {/* Layer and Color Controls */}
           <NetworkLayerControls
+            cityId={selectedCityId}
             colorMode={colorMode}
             onColorModeChange={setColorMode}
             selectedEdges={selectedEdges}
             onClearSelection={handleClearSelection}
+            onQuickZoom={(_name, coords, zoom) =>
+              setFlyToTarget({ coords, zoom, nonce: Date.now() })
+            }
           />
         </div>
 
@@ -231,6 +247,7 @@ export default function CitiesPage() {
             onEdgeSelect={handleEdgeSelect}
             onEdgeDeselect={handleEdgeDeselect}
             heightClass="h-[750px]"
+            flyToTarget={flyToTarget}
           />
         </div>
       </div>
