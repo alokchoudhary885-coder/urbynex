@@ -131,8 +131,8 @@ urbynex/
 
 ## 🖥️ Command Center 3D UI Modules
 
-- **Command Center Dashboard (`/`):** Full-bleed MapLibre GL 3D viewport with Esri World Imagery / OSM Streets / Night layers, procedural 3D building extrusions, landmark fly-to controls, dynamic traffic heatmap, floating Traffic & AI intelligence panels, and 7-card bottom telemetry strip.
-- **City Digital Twin Explorer (`/cities`):** Multi-city GIS explorer (`jaipur_v1`, `delhi_v1`, `bengaluru_v1`) with road hierarchy / speed limit / capacity color modes, corridor quick-zoom focus, and interactive edge targeting for road closure scenarios.
+- **Command Center Dashboard (`/`):** Full-bleed dual-engine viewport switching seamlessly between **MapLibre 3D Twin** (Esri World Imagery / OSM Streets / Night + procedural 3D buildings + heatmap) and **Real Google Maps Live** (`NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` or in-UI key setup, with Google Satellite/Hybrid/Night, native `TrafficLayer`, and interactive Urbynex GeoJSON network overlay), alongside floating intelligence panels and a 7-card bottom telemetry strip.
+- **City Digital Twin Explorer (`/cities`):** Multi-city GIS explorer (`jaipur_v1`, `delhi_v1`, `bengaluru_v1`) supporting both MapLibre 3D and Real Google Maps Live with road hierarchy / speed / capacity color modes, corridor quick-zoom focus, and interactive edge targeting for scenario closures.
 - **Scenario Engineering Studio (`/scenarios`):** Configure baseline, demand fluctuation, road closure, or incident bottleneck scenarios and run single-seed deterministic or 5-seed Monte Carlo batches with 95% confidence intervals.
 - **Simulation Monitor (`/simulations`):** Live auto-polling execution queue with refresh countdown, worker/broker status telemetry, BPR & Webster convergence inspection, and link-level congestion metrics.
 - **Scenario Comparison Studio (`/compare`):** Side-by-side baseline vs. intervention comparison computing net deltas, improvement classifications, and executive summary verdicts.
