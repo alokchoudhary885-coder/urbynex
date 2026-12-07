@@ -10,31 +10,12 @@
  */
 
 import React, { useState } from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCities, useCityNetworks } from "@/lib/hooks/useApi";
 import { useCityPersist } from "@/hooks/useCityPersist";
 import type { ColorMode, SelectedEdge } from "@/components/Map/CityMap";
 import { NetworkLayerControls } from "@/components/Map/NetworkLayerControls";
-
-const CityMap = dynamic(
-  () => import("@/components/Map/CityMap").then((m) => m.CityMap),
-  {
-    ssr: false,
-    loading: () => (
-      <div
-        className="h-[750px] w-full flex flex-col items-center justify-center gap-3 rounded-lg"
-        style={{ background: "#0B1D2B", border: "1px solid #1B3445", color: "#8DA5B5" }}
-      >
-        <div
-          className="w-7 h-7 border-2 rounded-full animate-spin"
-          style={{ borderColor: "#00B8D9", borderTopColor: "transparent" }}
-        />
-        <span className="text-xs font-mono">Loading 3D Geospatial Engine...</span>
-      </div>
-    ),
-  }
-);
+import { TwinMapViewport } from "@/components/Map/TwinMapViewport";
 
 export default function CitiesPage() {
   const { data: citiesData, loading: citiesLoading, error: citiesError } = useCities();
@@ -240,7 +221,7 @@ export default function CitiesPage() {
           className="lg:col-span-8 rounded-lg overflow-hidden"
           style={{ border: "1px solid #1B3445" }}
         >
-          <CityMap
+          <TwinMapViewport
             networkId={activeNetwork?.network_id || "jaipur_v1"}
             colorMode={colorMode}
             selectedEdgeIds={selectedEdges.map((e) => e.edge_id)}
@@ -248,6 +229,7 @@ export default function CitiesPage() {
             onEdgeDeselect={handleEdgeDeselect}
             heightClass="h-[750px]"
             flyToTarget={flyToTarget}
+            switcherPlacement="top-left"
           />
         </div>
       </div>
