@@ -1,26 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
-import dynamic from "next/dynamic";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { TrafficOverviewPanel } from "@/components/panels/TrafficOverviewPanel";
 import { AIPanelRight } from "@/components/panels/AIPanelRight";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useCityPersist } from "@/hooks/useCityPersist";
-
-// Dynamic import with SSR disabled to guarantee smooth WebGL MapLibre rendering
-const CityMap = dynamic(
-  () => import("@/components/Map/CityMap").then((m) => m.CityMap),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="h-full w-full flex flex-col items-center justify-center bg-[#06111C] text-[#8DA5B5] gap-3">
-        <div className="w-8 h-8 border-2 border-[#00B8D9] border-t-transparent rounded-full animate-spin" />
-        <span className="text-xs font-mono">Initializing MapLibre 3D Digital Twin...</span>
-      </div>
-    ),
-  }
-);
+import { TwinMapViewport } from "@/components/Map/TwinMapViewport";
 
 /**
  * page.tsx — Urbynex Smart City Command Center Dashboard
@@ -62,14 +48,15 @@ export default function CommandCenterPage() {
     >
       {/* Full-bleed 3D Digital Twin Viewport */}
       <div className="relative h-full w-full overflow-hidden">
-        {/* Central MapLibre 3D Canvas occupies 100% of the screen */}
+        {/* Central Digital Twin Map (MapLibre 3D / Real Google Maps Live Switcher) */}
         <div className="absolute inset-0 w-full h-full">
-          <CityMap
+          <TwinMapViewport
             networkId={networkId}
             initialCenter={center}
             initialZoom={13.5}
             colorMode="highway"
             heightClass="h-full"
+            switcherPlacement="top-center-sub"
           />
         </div>
 
