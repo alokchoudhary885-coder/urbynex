@@ -10,32 +10,16 @@ import {
   type StyleSpecification,
   type ExpressionSpecification,
 } from "maplibre-gl";
+import {
+  CITY_LANDMARKS,
+  type SelectedEdge,
+  type ColorMode,
+  type CityMapProps,
+} from "./mapShared";
+import { EdgeInspectorCard } from "./EdgeInspectorCard";
 
-export interface SelectedEdge {
-  edge_id: string;
-  name: string;
-  highway: string;
-  length_m: number;
-  speed_kmh: number;
-  lanes: number;
-  capacity: number;
-}
-
-export type ColorMode = "highway" | "speed" | "capacity" | "congestion";
+export type { SelectedEdge, ColorMode, CityMapProps };
 export type BasemapMode = "satellite" | "streets" | "dark";
-
-interface CityMapProps {
-  networkId: string;
-  initialCenter?: [number, number]; // [lng, lat]
-  initialZoom?: number;
-  colorMode?: ColorMode;
-  selectedEdgeIds?: string[];
-  onEdgeSelect?: (edge: SelectedEdge) => void;
-  onEdgeDeselect?: (edgeId: string) => void;
-  heightClass?: string;
-  show3DBuildings?: boolean;
-  flyToTarget?: { coords: [number, number]; zoom?: number; nonce?: number } | null;
-}
 
 // ── 1. High-Resolution Esri World Imagery (No API key needed, zero watermark) ──
 const SATELLITE_STYLE: StyleSpecification = {
@@ -180,38 +164,6 @@ function generate3DBuildings(lng: number, lat: number, count: number = 72) {
     features,
   };
 }
-
-// City landmark callouts matching Dubai command center reference
-interface Landmark {
-  name: string;
-  category: string;
-  icon: string;
-  coords: [number, number];
-}
-
-const CITY_LANDMARKS: Record<string, Landmark[]> = {
-  jaipur_v1: [
-    { name: "MI ROAD CORRIDOR", category: "Commercial Axis", icon: "🏛", coords: [75.801, 26.918] },
-    { name: "AJMERI GATE", category: "Historic Transit", icon: "⛩", coords: [75.818, 26.916] },
-    { name: "C-SCHEME TECH HUB", category: "Financial District", icon: "💼", coords: [75.795, 26.908] },
-    { name: "CIVIL LINES", category: "Govt Quarter", icon: "🏢", coords: [75.782, 26.905] },
-    { name: "PINK CITY CORE", category: "Heritage Zone", icon: "📍", coords: [75.824, 26.924] },
-  ],
-  delhi_v1: [
-    { name: "CONNAUGHT PLACE (CP)", category: "Central Business District", icon: "⬡", coords: [77.219, 28.631] },
-    { name: "BARAKHAMBA TOWERS", category: "Financial Hub", icon: "🏢", coords: [77.228, 28.629] },
-    { name: "JANPATH CORRIDOR", category: "Retail & Transit", icon: "🛍", coords: [77.218, 28.622] },
-    { name: "SHIVAJI METRO TERMINAL", category: "Airport Express", icon: "🚇", coords: [77.213, 28.633] },
-    { name: "INDIA GATE AXIS", category: "Ceremonial Corridor", icon: "🏛", coords: [77.229, 28.613] },
-  ],
-  bengaluru_v1: [
-    { name: "SILK BOARD INTERCHANGE", category: "Major Bottleneck Hub", icon: "⚠️", coords: [77.623, 12.917] },
-    { name: "OUTER RING ROAD CORRIDOR", category: "Tech Arterial", icon: "🛣", coords: [77.635, 12.923] },
-    { name: "HSR SECTOR 1", category: "Residential Hub", icon: "🏙", coords: [77.638, 12.912] },
-    { name: "BELLANDUR ECOSPACE", category: "IT Park & SEZ", icon: "💻", coords: [77.632, 12.928] },
-    { name: "ELECTRONIC CITY FLYOVER", category: "Express Corridor", icon: "🚗", coords: [77.619, 12.909] },
-  ],
-};
 
 export function CityMap({
   networkId,
@@ -892,39 +844,7 @@ export function CityMap({
       )}
 
       {/* Hover Edge Inspector Pill */}
-      {hoveredEdge && (
-        <div
-          className="absolute bottom-12 left-3 right-3 sm:left-auto sm:right-3 sm:w-72 z-20 rounded p-2.5 text-xs transition-all"
-          style={{
-            background: "rgba(11,29,43,0.95)",
-            border: "1px solid #00B8D9",
-            color: "#EAF3F8",
-            backdropFilter: "blur(6px)",
-            boxShadow: "0 4px 20px rgba(0,0,0,0.8)",
-          }}
-        >
-          <div className="flex items-center justify-between mb-1">
-            <span className="font-bold truncate" style={{ color: "#00B8D9", maxWidth: "180px" }}>
-              {hoveredEdge.name}
-            </span>
-            <span
-              className="px-1.5 py-0.5 text-[8px] uppercase font-bold rounded"
-              style={{ background: "rgba(54,198,160,0.2)", color: "#36C6A0" }}
-            >
-              {hoveredEdge.highway}
-            </span>
-          </div>
-          <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px]" style={{ color: "#8DA5B5" }}>
-            <div>Speed: <b style={{ color: "#EAF3F8" }}>{hoveredEdge.speed_kmh} km/h</b></div>
-            <div>Lanes: <b style={{ color: "#EAF3F8" }}>{hoveredEdge.lanes}</b></div>
-            <div>Capacity: <b style={{ color: "#EAF3F8" }}>{hoveredEdge.capacity} veh/h</b></div>
-            <div>Length: <b style={{ color: "#EAF3F8" }}>{hoveredEdge.length_m.toFixed(1)} m</b></div>
-          </div>
-          <div className="mt-1 pt-1 text-[8px] font-mono truncate" style={{ borderTop: "1px solid #1B3445", color: "#8DA5B5" }}>
-            Edge ID: {hoveredEdge.edge_id}
-          </div>
-        </div>
-      )}
+      {hoveredEdge && <EdgeInspectorCard edge={hoveredEdge} />}
     </div>
   );
 }
