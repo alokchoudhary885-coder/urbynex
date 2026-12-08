@@ -4,6 +4,7 @@ import React from "react";
 import { Sidebar } from "@/components/Sidebar";
 import { TopNav } from "@/components/TopNav";
 import { BottomAnalytics } from "@/components/panels/BottomAnalytics";
+import type { SearchableLocation } from "@/components/Map/mapShared";
 
 /**
  * DashboardLayout.tsx
@@ -16,6 +17,7 @@ interface DashboardLayoutProps {
   networkId?: string;
   selectedCity?: string;
   onCityChange?: (city: string) => void;
+  onLocationSelect?: (loc: SearchableLocation) => void;
   cities?: string[];
 }
 
@@ -24,6 +26,7 @@ export function DashboardLayout({
   networkId = "jaipur_v1",
   selectedCity = "Jaipur",
   onCityChange,
+  onLocationSelect,
   cities = ["Jaipur", "Delhi", "Bengaluru"],
 }: DashboardLayoutProps) {
   return (
@@ -38,6 +41,7 @@ export function DashboardLayout({
       <TopNav
         selectedCity={selectedCity}
         onCityChange={onCityChange}
+        onLocationSelect={onLocationSelect}
         cities={cities}
       />
 
