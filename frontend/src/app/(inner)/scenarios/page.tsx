@@ -14,6 +14,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useScenarios } from "@/lib/hooks/useApi";
 import { api, ApiClientError } from "@/lib/api/client";
+import { useCityPersist } from "@/hooks/useCityPersist";
 import type { CreateScenarioRequest, ScenarioType, MonteCarloResponse } from "@/lib/api/types";
 
 const SCENARIO_TYPES: { value: ScenarioType; label: string; desc: string }[] = [
@@ -31,6 +32,7 @@ const NETWORK_OPTIONS = [
 
 function ScenariosContent() {
   const searchParams = useSearchParams();
+  const [persistedCity] = useCityPersist("Jaipur");
   const { data, loading, error, refetch } = useScenarios();
 
   const [creating, setCreating] = useState(false);
@@ -52,7 +54,7 @@ function ScenariosContent() {
     demand: { vehicle_count: 200, duration_seconds: 3600, seed: 42 },
   });
 
-  // Pre-fill from URL parameters (e.g., coming from the Map Explorer)
+  // Pre-fill from URL parameters or sync default city from localStorage preference
   useEffect(() => {
     const netId = searchParams.get("network_id");
     const cityId = searchParams.get("city_id");
@@ -70,8 +72,19 @@ function ScenariosContent() {
       if (closures) {
         setClosuresInput(closures.split(",").join("\n"));
       }
+    } else if (persistedCity) {
+      const opt = NETWORK_OPTIONS.find(
+        (n) => n.city_id === persistedCity.toLowerCase(),
+      );
+      if (opt) {
+        setForm((prev) => ({
+          ...prev,
+          city_id: opt.city_id,
+          network_id: opt.network_id,
+        }));
+      }
     }
-  }, [searchParams]);
+  }, [searchParams, persistedCity]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
