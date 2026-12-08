@@ -26,6 +26,7 @@ const NAV_ITEMS: NavItem[] = [
   { icon: "🏙",  label: "Scenario Studio",  href: "/scenarios" },
   { icon: "💡", label: "AI Insights",       href: "/ai", badge: "AI" },
   { icon: "🤖", label: "AI Copilot",        href: "/ai", badge: "NEW" },
+  { icon: "🔐", label: "Account / Login",   href: "/login" },
 ];
 
 export function Sidebar() {
