@@ -7,6 +7,7 @@ import { AIPanelRight } from "@/components/panels/AIPanelRight";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useCityPersist } from "@/hooks/useCityPersist";
 import { TwinMapViewport } from "@/components/Map/TwinMapViewport";
+import type { FlyToTarget, SearchableLocation } from "@/components/Map/mapShared";
 
 /**
  * page.tsx — Urbynex Smart City Command Center Dashboard
@@ -32,11 +33,18 @@ const CITY_CENTERS: Record<string, [number, number]> = {
 export default function CommandCenterPage() {
   const [selectedCity, setSelectedCity] = useCityPersist("Jaipur");
   const [mobilePanelsOpen, setMobilePanelsOpen] = useState(false);
+  const [flyToTarget, setFlyToTarget] = useState<FlyToTarget | null>(null);
   const networkId = CITY_TO_NETWORK[selectedCity] ?? "jaipur_v1";
   const center    = CITY_CENTERS[selectedCity] ?? [75.7873, 26.9124];
 
   const handleCityChange = (city: string) => {
     setSelectedCity(city);
+    setFlyToTarget(null);
+  };
+
+  const handleLocationSelect = (loc: SearchableLocation) => {
+    setSelectedCity(loc.city);
+    setFlyToTarget({ coords: loc.coords, zoom: loc.zoom, nonce: Date.now() });
   };
 
   return (
@@ -44,6 +52,7 @@ export default function CommandCenterPage() {
       networkId={networkId}
       selectedCity={selectedCity}
       onCityChange={handleCityChange}
+      onLocationSelect={handleLocationSelect}
       cities={["Jaipur", "Delhi", "Bengaluru"]}
     >
       {/* Full-bleed 3D Digital Twin Viewport */}
@@ -56,6 +65,7 @@ export default function CommandCenterPage() {
             initialZoom={13.5}
             colorMode="highway"
             heightClass="h-full"
+            flyToTarget={flyToTarget}
             switcherPlacement="top-center-sub"
           />
         </div>
