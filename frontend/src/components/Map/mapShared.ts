@@ -66,6 +66,49 @@ export const CITY_LANDMARKS: Record<string, Landmark[]> = {
   ],
 };
 
+export interface SearchableLocation {
+  name: string;
+  category: string;
+  icon: string;
+  city: "Jaipur" | "Delhi" | "Bengaluru";
+  networkId: string;
+  coords: [number, number];
+  zoom: number;
+}
+
+const NETWORK_CITY_LABEL: Record<string, "Jaipur" | "Delhi" | "Bengaluru"> = {
+  jaipur_v1: "Jaipur",
+  delhi_v1: "Delhi",
+  bengaluru_v1: "Bengaluru",
+};
+
+export const SEARCHABLE_LOCATIONS: SearchableLocation[] = Object.entries(CITY_LANDMARKS).flatMap(
+  ([netId, landmarks]) => {
+    const city = NETWORK_CITY_LABEL[netId] ?? "Jaipur";
+    const centroid = CITY_CENTERS[netId] ?? CITY_CENTERS.jaipur_v1;
+    return [
+      {
+        name: `${city} City Center`,
+        category: "City Overview",
+        icon: "🌐",
+        city,
+        networkId: netId,
+        coords: centroid,
+        zoom: 13.5,
+      },
+      ...landmarks.map((lm) => ({
+        name: lm.name,
+        category: lm.category,
+        icon: lm.icon,
+        city,
+        networkId: netId,
+        coords: lm.coords,
+        zoom: 15.5,
+      })),
+    ];
+  },
+);
+
 /**
  * Resolves road stroke hex color from GeoJSON feature properties.
  * Shared across MapLibre feature styling fallback & Google Maps Data Layer styling.
