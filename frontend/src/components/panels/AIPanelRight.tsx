@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
+import { api, ApiClientError } from "@/lib/api/client";
+import { useAuth } from "@/hooks/useAuth";
 import { useLatestNetworkTelemetry } from "@/lib/hooks/useLatestNetworkTelemetry";
 
 /**
@@ -60,9 +62,56 @@ const AQI_FORECAST = [
 
 export function AIPanelRight({ networkId = "jaipur_v1" }: { networkId?: string }) {
   const { telemetry } = useLatestNetworkTelemetry(networkId);
-  const [approveClicked, setApproveClicked] = useState(false);
+  const { token } = useAuth();
+  const [approving, setApproving] = useState(false);
+  const [createdScenarioId, setCreatedScenarioId] = useState<string | null>(null);
+  const [approveError, setApproveError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setCreatedScenarioId(null);
+    setApproveError(null);
+  }, [networkId]);
 
   const vcRatio = telemetry?.avgVcRatio ?? null;
+  const cityId = networkId.replace("_v1", "");
+
+  const handleApproveAction = async () => {
+    if (approving || createdScenarioId) return;
+    setApproving(true);
+    setApproveError(null);
+    try {
+      const scenario = await api.createScenario(
+        {
+          name: `AI Peak Optimization (${cityId.toUpperCase()})`,
+          description:
+            vcRatio !== null && vcRatio > 0.7
+              ? "Auto-generated from Command Center AI insight: peak demand shift (-15% private car load) & signal optimization."
+              : "Auto-generated from Command Center AI insight: secondary corridor demand balancing experiment.",
+          city_id: cityId,
+          network_id: networkId,
+          scenario_type: "demand_change",
+          demand: {
+            vehicle_count: vcRatio !== null && vcRatio > 0.7 ? 260 : 220,
+            duration_seconds: 3600,
+            seed: 42,
+            demand_profile: "morning_peak",
+          },
+        },
+        token ?? undefined,
+      );
+      setCreatedScenarioId(scenario.scenario_id);
+    } catch (err: unknown) {
+      setApproveError(
+        err instanceof ApiClientError
+          ? err.body.message
+          : err instanceof Error
+          ? err.message
+          : "Failed to create optimization scenario",
+      );
+    } finally {
+      setApproving(false);
+    }
+  };
 
   return (
     <div
@@ -170,18 +219,39 @@ export function AIPanelRight({ networkId = "jaipur_v1" }: { networkId?: string }
           ))}
         </div>
 
-        {/* Approve Action Button */}
+        {/* Approve Action Button (creates real scenario in backend DB) */}
         <button
-          onClick={() => setApproveClicked(true)}
-          className="w-full py-1.5 rounded text-[9px] font-bold tracking-wide mb-1.5 transition-all"
+          onClick={handleApproveAction}
+          disabled={approving}
+          className="w-full py-1.5 rounded text-[9px] font-bold tracking-wide mb-1.5 transition-all disabled:opacity-60"
           style={{
-            background: approveClicked ? "rgba(54,198,160,0.3)" : "rgba(54,198,160,0.15)",
-            border: `1px solid ${approveClicked ? "#36C6A0" : "rgba(54,198,160,0.4)"}`,
+            background: createdScenarioId ? "rgba(54,198,160,0.3)" : "rgba(54,198,160,0.15)",
+            border: `1px solid ${createdScenarioId ? "#36C6A0" : "rgba(54,198,160,0.4)"}`,
             color: "#36C6A0",
           }}
         >
-          {approveClicked ? "✓ Action Approved" : "Approve Action"}
+          {approving
+            ? "Creating Scenario…"
+            : createdScenarioId
+            ? `✓ Scenario Created (${createdScenarioId.slice(0, 11)})`
+            : "Approve & Create Scenario"}
         </button>
+
+        {approveError && (
+          <p className="text-[8px] mb-1 font-mono" style={{ color: "#EF5350" }}>
+            ⚠ {approveError}
+          </p>
+        )}
+
+        {createdScenarioId && (
+          <Link
+            href={`/scenarios?city_id=${cityId}&network_id=${networkId}`}
+            className="block text-center text-[8.5px] font-bold mb-1"
+            style={{ color: "#00B8D9" }}
+          >
+            Run Optimization Scenario →
+          </Link>
+        )}
 
         <Link
           href="/ai"
