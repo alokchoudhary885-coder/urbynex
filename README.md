@@ -138,6 +138,7 @@ urbynex/
 - **Scenario Comparison Studio (`/compare`):** Side-by-side baseline vs. intervention comparison computing net deltas, improvement classifications, and executive summary verdicts.
 - **Data Ingestion & Governance (`/data`):** CSV/JSON historical telemetry upload with automated completeness/outlier auditing, diurnal flow factor calibration, and transparent `credentials_missing` live provider checks.
 - **Grounded AI Copilot (`/ai`):** Hybrid BM25 + vector RAG chat backed by *Jaipur CMP 2025*, *Delhi MPD 2041*, and *Bengaluru CMP 2035*, with citation badges and read-only tool execution audit logs.
+- **Operator Auth & Command HUD (`/login`):** JWT sign-in/registration wired to `/api/auth/*`, interactive TopNav corridor search (`flyTo` landmarks across cities), live simulation/feed notification popover, and one-click AI scenario creation from the dashboard insight panel.
 
 ---
 
